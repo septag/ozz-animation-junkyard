@@ -25,7 +25,7 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <cstring>
+#include <string.h>
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -44,6 +44,8 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/cmath.h"
+#include "ozz/base/containers/array.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -136,8 +138,8 @@ class AdditiveBlendSampleApplication : public ozz::sample::Application {
   void AnimateWeights(float _dt) {
     static float t = 0.f;
     t += _dt;
-    additive_weigths_[0] = .5f + std::cos(t * 1.7f) * .5f;
-    additive_weigths_[1] = .5f + std::cos(t * 2.5f) * .5f;
+    additive_weigths_[0] = .5f + ozz::cos(t * 1.7f) * .5f;
+    additive_weigths_[1] = .5f + ozz::cos(t * 2.5f) * .5f;
   }
 
   virtual bool OnDisplay(ozz::sample::Renderer* _renderer) {
@@ -241,20 +243,20 @@ class AdditiveBlendSampleApplication : public ozz::sample::Application {
       ozz::sample::ImGui::OpenClose oc(_im_gui, "Blending parameters", &open);
       if (open) {
         _im_gui->DoLabel("Main layer:");
-        std::snprintf(label, sizeof(label), "Layer weight: %.2f", base_weight_);
+        snprintf(label, sizeof(label), "Layer weight: %.2f", base_weight_);
         _im_gui->DoSlider(label, 0.f, 1.f, &base_weight_, 1.f);
 
         _im_gui->DoLabel("Additive layer:");
         _im_gui->DoCheckBox("Animates weights", &auto_animate_weights_);
         ozz::array<float, OZZ_ARRAY_SIZE(additive_weigths_)> weights;
-        std::memcpy(weights.data(), additive_weigths_,
+        memcpy(weights.data(), additive_weigths_,
                     sizeof(additive_weigths_));
 
-        std::snprintf(label, sizeof(label), "Weights\nCurl: %.2f\nSplay: %.2f",
+        snprintf(label, sizeof(label), "Weights\nCurl: %.2f\nSplay: %.2f",
                       additive_weigths_[kCurl], additive_weigths_[kSplay]);
         if (_im_gui->DoSlider2D(label, {{0.f, 0.f}}, {{1.f, 1.f}}, &weights)) {
           auto_animate_weights_ = false;  // User interacted.
-          std::memcpy(additive_weigths_, weights.data(),
+          memcpy(additive_weigths_, weights.data(),
                       sizeof(additive_weigths_));
         }
       }

@@ -27,14 +27,14 @@
 
 #include "ozz/options/options.h"
 
-#include <algorithm>
-#include <cassert>
-#include <cctype>
-#include <cstring>
-#include <iomanip>
-#include <iostream>
-#include <new>
-#include <sstream>
+#include "ozz/base/algorithm.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ozz/base/log.h"
+#include "ozz/base/utility.h"
+#include "ozz/base/containers/string.h"
 
 namespace ozz {
 namespace options {
@@ -57,7 +57,7 @@ static class GlobalRegistrer {
 
   static Parser* Construct() {
     if (!parser_) {
-      parser_ = new (placeholder_) Parser;
+      parser_ = PLACEMENT_NEW(placeholder_, Parser);
     }
     return parser_;
   }
@@ -94,7 +94,7 @@ Registrer<_Option>::Registrer(const char* _name, const char* _help,
                               typename _Option::ValidateFn _fn)
     : _Option(_name, _help, _default, _required, _fn) {
   if (!internal::g_global_registrer.Construct()->RegisterOption(this)) {
-    std::cerr << "Failed to register option " << _name << std::endl;
+    ozz::log::Err() << "Failed to register option " << _name << ozz::log::endl;
   }
 }
 
@@ -162,8 +162,8 @@ namespace {
 int StrICmp(const char* _left, const char* _right) {
   int l, r;
   do {
-    l = static_cast<unsigned char>(std::tolower(*(_left++)));
-    r = static_cast<unsigned char>(std::tolower(*(_right++)));
+    l = static_cast<unsigned char>(tolower(*(_left++)));
+    r = static_cast<unsigned char>(tolower(*(_right++)));
   } while (l && (l == r));
   return l - r;
 }
@@ -172,8 +172,8 @@ int StrNICmp(const char* _left, const char* _right, size_t _count) {
   if (_count) {
     int l, r;
     do {
-      l = static_cast<unsigned char>(std::tolower(*(_left++)));
-      r = static_cast<unsigned char>(std::tolower(*(_right++)));
+      l = static_cast<unsigned char>(tolower(*(_left++)));
+      r = static_cast<unsigned char>(tolower(*(_right++)));
     } while (--_count && l && (l == r));
     return l - r;
   }
@@ -184,8 +184,8 @@ int StrNICmp(const char* _left, const char* _right, size_t _count) {
 // found.
 const char* ParseOption(const char* _argv, const char* _prefix,
                         const char* _option) {
-  const size_t prefix_len = std::strlen(_prefix);
-  const size_t option_len = std::strlen(_option);
+  const size_t prefix_len = strlen(_prefix);
+  const size_t option_len = strlen(_option);
 
   // All options start with --.
   if (StrNICmp(_argv, _prefix, prefix_len) != 0) {
@@ -200,7 +200,7 @@ const char* ParseOption(const char* _argv, const char* _prefix,
 }
 
 bool Parse(const char* _argv, const char* _option, bool* _value) {
-  assert(_value && _option && _argv);
+  OZZ_ASSERT(_value && _option && _argv);
 
   const char* option_end = ParseOption(_argv, "--", _option);
   if (!option_end) {
@@ -221,7 +221,7 @@ bool Parse(const char* _argv, const char* _option, bool* _value) {
   } else if (*option_end == '=') {
     // Explicit options values are set after the '=' character.
     // Using StrICmp function ensures an exact match, ie no trailing characters.
-    for (++option_end; std::isspace(*option_end);
+    for (++option_end; isspace(*option_end);
          ++option_end) {  // Trims spaces.
     }
     const char* true_options[] = {"yes", "true", "1", "t", "y"};
@@ -245,15 +245,15 @@ bool Parse(const char* _argv, const char* _option, bool* _value) {
 }
 
 bool Parse(const char* _argv, const char* _option, float* _value) {
-  assert(_value && _option && _argv);
+  OZZ_ASSERT(_value && _option && _argv);
 
   const char* option_end = ParseOption(_argv, "--", _option);
   if (option_end && *option_end == '=') {
-    for (++option_end; std::isspace(*option_end);
+    for (++option_end; isspace(*option_end);
          ++option_end) {  // Trims spaces.
     }
     char* found;
-    double double_value = std::strtod(option_end, &found);
+    double double_value = strtod(option_end, &found);
     // No trailing characters are allowed.
     if (found != option_end && *found == '\0') {
       *_value = static_cast<float>(double_value);
@@ -264,15 +264,15 @@ bool Parse(const char* _argv, const char* _option, float* _value) {
 }
 
 bool Parse(const char* _argv, const char* _option, int* _value) {
-  assert(_value && _option && _argv);
+  OZZ_ASSERT(_value && _option && _argv);
 
   const char* option_end = ParseOption(_argv, "--", _option);
   if (option_end && *option_end == '=') {
-    for (++option_end; std::isspace(*option_end);
+    for (++option_end; isspace(*option_end);
          ++option_end) {  // Trims spaces.
     }
     char* found;
-    long long_value = std::strtol(option_end, &found, 10);
+    long long_value = strtol(option_end, &found, 10);
     // No trailing characters are allowed. If base is 0,
     if (found != option_end && *found == '\0') {
       *_value = static_cast<int>(long_value);
@@ -283,11 +283,11 @@ bool Parse(const char* _argv, const char* _option, int* _value) {
 }
 
 bool Parse(const char* _argv, const char* _option, const char** _value) {
-  assert(_value && _option && _argv);
+  OZZ_ASSERT(_value && _option && _argv);
 
   const char* option_end = ParseOption(_argv, "--", _option);
   if (option_end && *option_end == '=') {
-    for (++option_end; std::isspace(*option_end);
+    for (++option_end; isspace(*option_end);
          ++option_end) {  // Trims spaces.
     }
     *_value = option_end;
@@ -321,10 +321,10 @@ const char* FormatOptionType<const char*>() {
 // Validate exclusive options.
 bool ValidateExclusiveOption(const Option& _option, int _argc) {
   if (static_cast<const BoolOption&>(_option).value() && _argc != 1) {
-    std::cout << "Option \"" << _option.name()
+    ozz::log::Out() << "Option \"" << _option.name()
               << "\" is an exclusive option. "
                  "It must not be used with any other option."
-              << std::endl;
+              << ozz::log::endl;
     // This is an exclusive flag.
     return false;
   }
@@ -367,11 +367,21 @@ bool TypedOption<_Type>::ParseImpl(const char* _argv) {
   return ozz::options::Parse(_argv, name(), &value_);
 }
 
+// [junkyard] Formats default value without std::stringstream.
+namespace {
+ozz::string FormatValue(bool _value) { return _value ? "true" : "false"; }
+ozz::string FormatValue(int _value) { return ozz::to_string(_value); }
+ozz::string FormatValue(float _value) {
+  char buffer[32];
+  snprintf(buffer, sizeof(buffer), "%g", static_cast<double>(_value));
+  return buffer;
+}
+ozz::string FormatValue(const char* _value) { return _value ? _value : ""; }
+}  // namespace
+
 template <typename _Type>
 ozz::string TypedOption<_Type>::FormatDefault() const {
-  std::stringstream str;
-  str << "\"" << std::boolalpha << default_ << "\"";
-  return str.str().c_str();
+  return ozz::string("\"") + FormatValue(default_) + "\"";
 }
 
 template <typename _Type>
@@ -418,7 +428,7 @@ ParseResult Parser::Parse(int _argc, const char* const* _argv) {
 
   // Select the left most '/' or '\\' separator.
   const char* path_end =
-      std::max(std::strrchr(_argv[0], '/'), strrchr(_argv[0], '\\'));
+      ozz::max(strrchr(_argv[0], '/'), strrchr(_argv[0], '\\'));
   if (path_end) {
     ++path_end;  // Includes the last separator.
     executable_path_begin_ = _argv[0];
@@ -436,7 +446,7 @@ ParseResult Parser::Parse(int _argc, const char* const* _argv) {
 
   // Hides all arguments after a "--" argument, substitutes argc to argc_trunc.
   int argc_trunc = 0;
-  for (; argc_trunc < _argc && std::strcmp(_argv[argc_trunc], "--") != 0;
+  for (; argc_trunc < _argc && strcmp(_argv[argc_trunc], "--") != 0;
        ++argc_trunc) {
   }
 
@@ -464,8 +474,8 @@ ParseResult Parser::Parse(int _argc, const char* const* _argv) {
     }
     // An invalid (or duplicated) command line argument is a fatal failure.
     if (j == options_count_) {
-      std::cout << "Invalid command line argument:\"" << argv << "\"."
-                << std::endl;
+      ozz::log::Out() << "Invalid command line argument:\"" << argv << "\"."
+                << ozz::log::endl;
       result = kExitFailure;
       break;
     }
@@ -487,7 +497,7 @@ ParseResult Parser::Parse(int _argc, const char* const* _argv) {
 
   // Display built-in version.
   if (result == kSuccess && builtin_version_) {
-    std::cout << "version " << version() << std::endl;
+    ozz::log::Out() << "version " << version() << ozz::log::endl;
     result = kExitSuccess;
   }
 
@@ -495,8 +505,8 @@ ParseResult Parser::Parse(int _argc, const char* const* _argv) {
   if (result == kSuccess) {
     for (int i = 0; i < options_count_; ++i) {
       if (!options_[i]->statisfied()) {
-        std::cout << "Required option \"" << options_[i]->name()
-                  << "\" is not specified." << std::endl;
+        ozz::log::Out() << "Required option \"" << options_[i]->name()
+                  << "\" is not specified." << ozz::log::endl;
         result = kExitFailure;
         break;
       }
@@ -522,36 +532,42 @@ ParseResult Parser::Parse(int _argc, const char* const* _argv) {
 }
 
 void Parser::Help() {
-  std::cout << std::endl;
-  std::cout << executable_name() << " version " << version() << std::endl;
-  std::cout << usage() << std::endl;
-  std::cout << std::endl;
+  // [junkyard] A single logger is used so that multiple statements can output
+  // to the same line.
+  ozz::log::Out out;
+  out << ozz::log::endl;
+  out << executable_name() << " version " << version() << ozz::log::endl;
+  out << usage() << ozz::log::endl;
+  out << ozz::log::endl;
 
   // Displays usage line.
-  std::cout << "Usage:" << std::endl;
-  std::cout << executable_name();
+  out << "Usage:" << ozz::log::endl;
+  out << executable_name();
   for (int i = 0; i < options_count_; ++i) {
     const Option& option = *options_[i];
-    std::cout << ' ';
+    out << ' ';
     if (option.required()) {
-      std::cout << '[';
+      out << '[';
     }
-    std::cout << "--" << option.name();
+    out << "--" << option.name();
     if (option.required()) {
-      std::cout << ']';
+      out << ']';
     }
   }
-  std::cout << std::endl;
+  out << ozz::log::endl;
 
   // Displays option details.
-  std::cout << "\nWhere:" << std::endl;
+  out << "\nWhere:" << ozz::log::endl;
   for (int i = 0; i < options_count_; ++i) {
     const Option& option = *options_[i];
-    const std::string option_str =
-        std::string(" --") + option.name() + "=<" + option.FormatType() + ">";
-    std::cout << std::setiosflags(std::ios::left) << std::setw(28) << option_str
-              << std::resetiosflags(std::ios::left) << option.help()
-              << "(default is " << option.FormatDefault() << ")" << std::endl;
+    ozz::string option_str =
+        ozz::string(" --") + option.name() + "=<" + option.FormatType() + ">";
+    // Left aligned on 28 chars, as std::setw(28).
+    if (option_str.size() < 28) {
+      option_str.append(28 - option_str.size(), ' ');
+    }
+    out << option_str << option.help() << "(default is "
+        << option.FormatDefault() << ")" << ozz::log::endl;
   }
 
   const char* how_to =
@@ -572,7 +588,7 @@ void Parser::Help() {
       "   \"--var=f\", \"--var=no\", \"--var=n\", \"--var=0\".\n"
       "Consistently using single-form --option/--nooption is recommended "
       "though.";
-  std::cout << how_to << std::endl;
+  out << how_to << ozz::log::endl;
 }
 
 namespace {
@@ -580,7 +596,7 @@ namespace {
 bool sort_options(Option* _left, Option* _right) {
   return (_left->required() && !_right->required()) ||
          (_left->required() == _right->required() &&
-          std::strcmp(_left->name(), _right->name()) < 0);
+          strcmp(_left->name(), _right->name()) < 0);
 }
 }  // namespace
 
@@ -593,28 +609,28 @@ bool Parser::RegisterOption(Option* _option) {
   }
 
   // Tests for duplicate options.
-  if (std::count(options_, options_end(), _option) != 0) {
+  if (ozz::count(options_, options_end(), _option) != 0) {
     return false;
   }
 
   // Empty (or nullptr) names aren't allowed.
   if (_option->name()[0] == '\0') {
-    std::cerr << "Empty (or nullptr) names aren't allowed." << std::endl;
+    ozz::log::Err() << "Empty (or nullptr) names aren't allowed." << ozz::log::endl;
     return false;
   }
 
   // Test for duplicate options' name.
   for (int i = 0; i < options_count_; ++i) {
     if (StrICmp(options_[i]->name(), _option->name()) == 0) {
-      std::cerr << "Option name:\"" << _option->name()
-                << "\" already registered." << std::endl;
+      ozz::log::Err() << "Option name:\"" << _option->name()
+                << "\" already registered." << ozz::log::endl;
       return false;
     }
   }
 
   // Adds the option and maintains lexical order.
   options_[options_count_++] = _option;
-  std::inplace_merge(options_, options_end() - 1, options_end(), &sort_options);
+  ozz::inplace_merge(options_, options_end() - 1, options_end(), &sort_options);
 
   return true;
 }
@@ -625,7 +641,7 @@ bool Parser::UnregisterOption(Option* _option) {
   }
 
   // Finds and removes _option from the collection.
-  Option** it = std::remove(options_, options_end(), _option);
+  Option** it = ozz::remove(options_, options_end(), _option);
   if (it != options_end()) {
     return --options_count_ == builtin_options_count_;
   }

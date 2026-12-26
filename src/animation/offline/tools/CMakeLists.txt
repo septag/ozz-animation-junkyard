@@ -43,8 +43,12 @@ if(NOT EMSCRIPTEN)
   target_copy_shared_libraries(dump2ozz)
 
   # Uses a fake import file to dump reference and default configurations.
-  add_custom_command(TARGET dump2ozz POST_BUILD
-    COMMAND dump2ozz "--file=${CMAKE_CURRENT_SOURCE_DIR}/dump2ozz.cc" "--config={\"skeleton\": {\"import\":{\"enable\":false}},\"animations\":[]}" "--config_dump_reference=${CMAKE_CURRENT_SOURCE_DIR}/reference.json" VERBATIM)
+  # [junkyard] Opt-in (ozz_build_run_tools): it executes dump2ozz at build time
+  # and rewrites reference.json in the source tree.
+  if(ozz_build_run_tools)
+    add_custom_command(TARGET dump2ozz POST_BUILD
+      COMMAND dump2ozz "--file=${CMAKE_CURRENT_SOURCE_DIR}/dump2ozz.cc" "--config={\"skeleton\": {\"import\":{\"enable\":false}},\"animations\":[]}" "--config_dump_reference=${CMAKE_CURRENT_SOURCE_DIR}/reference.json" VERBATIM)
+  endif()
 
   set_target_properties(dump2ozz
     PROPERTIES FOLDER "ozz/tools")

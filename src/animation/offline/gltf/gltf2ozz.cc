@@ -90,13 +90,13 @@ bool FixupNames(_VectorType& _data, const char* _pretty_name,
 
     // Update names index.
     if (!names.insert(name).second) {
-      assert(false && "Algorithm must ensure no duplicated animation names.");
+      OZZ_ASSERT(false && "Algorithm must ensure no duplicated animation names.");
     }
 
     if (renamed) {
       ozz::log::LogV() << _pretty_name << " #" << i << " with name \""
                        << data.name << "\" was renamed to \"" << name
-                       << "\" in order to avoid duplicates." << std::endl;
+                       << "\" in order to avoid duplicates." << ozz::log::endl;
 
       // Actually renames tinygltf data.
       _data[i].name = name;
@@ -117,7 +117,7 @@ ozz::span<const T> BufferView(const tinygltf::Model& _model,
   if (element_size != sizeof(T)) {
     ozz::log::Err() << "Invalid buffer view access. Expected element size '"
                     << sizeof(T) << " got " << element_size << " instead."
-                    << std::endl;
+                    << ozz::log::endl;
     return ozz::span<const T>();
   }
 
@@ -150,7 +150,7 @@ bool SampleLinearChannel(const tinygltf::Model& _model,
   if (values.size_bytes() / sizeof(ValueType) != gltf_keys_count ||
       _timestamps.size() != gltf_keys_count) {
     ozz::log::Err() << "gltf format error, inconsistent number of keys."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -183,7 +183,7 @@ bool SampleStepChannel(const tinygltf::Model& _model,
   if (values.size_bytes() / sizeof(ValueType) != gltf_keys_count ||
       _timestamps.size() != gltf_keys_count) {
     ozz::log::Err() << "gltf format error, inconsistent number of keys."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -216,7 +216,7 @@ bool SampleStepChannel(const tinygltf::Model& _model,
 template <typename T>
 T SampleHermiteSpline(float _alpha, const T& p0, const T& m0, const T& p1,
                       const T& m1) {
-  assert(_alpha >= 0.f && _alpha <= 1.f);
+  OZZ_ASSERT(_alpha >= 0.f && _alpha <= 1.f);
 
   const float t1 = _alpha;
   const float t2 = _alpha * _alpha;
@@ -247,7 +247,7 @@ bool SampleCubicSplineChannel(const tinygltf::Model& _model,
                               _KeyframesType* _keyframes) {
   (void)_duration;
 
-  assert(_output.count % 3 == 0);
+  OZZ_ASSERT(_output.count % 3 == 0);
   size_t gltf_keys_count = _output.count / 3;
 
   if (gltf_keys_count == 0) {
@@ -261,7 +261,7 @@ bool SampleCubicSplineChannel(const tinygltf::Model& _model,
   if (values.size_bytes() / (sizeof(ValueType) * 3) != gltf_keys_count ||
       _timestamps.size() != gltf_keys_count) {
     ozz::log::Err() << "gltf format error, inconsistent number of keys."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -282,7 +282,7 @@ bool SampleCubicSplineChannel(const tinygltf::Model& _model,
     while (_timestamps[cubic_key0 + 1] < time) {
       cubic_key0++;
     }
-    assert(_timestamps[cubic_key0] <= time &&
+    OZZ_ASSERT(_timestamps[cubic_key0] <= time &&
            time <= _timestamps[cubic_key0 + 1]);
 
     // Interpolate cubic key
@@ -319,7 +319,7 @@ bool SampleChannel(const tinygltf::Model& _model,
                                      _sampling_rate, _duration, _keyframes);
   } else {
     ozz::log::Err() << "Invalid or unknown interpolation type '"
-                    << _interpolation << "'." << std::endl;
+                    << _interpolation << "'." << ozz::log::endl;
     valid = false;
   }
 
@@ -333,7 +333,7 @@ bool SampleChannel(const tinygltf::Model& _model,
     if (!valid) {
       ozz::log::Log()
           << "gltf format error, keyframes are not sorted in increasing order."
-          << std::endl;
+          << ozz::log::endl;
     }
   }
 
@@ -350,7 +350,7 @@ bool SampleChannel(const tinygltf::Model& _model,
       ozz::log::Log() << "gltf format error, keyframe times are not unique. "
                          "Imported data were modified to remove keyframes at "
                          "consecutive equivalent times."
-                      << std::endl;
+                      << ozz::log::endl;
     }
   }
   return valid;
@@ -428,7 +428,7 @@ bool CreateNodeTransform(const tinygltf::Node& _node,
 
     if (!ToAffine(matrix, _transform)) {
       ozz::log::Err() << "Failed to extract transformation from node \""
-                      << _node.name << "\"." << std::endl;
+                      << _node.name << "\"." << ozz::log::endl;
       return false;
     }
     return true;
@@ -486,7 +486,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
     } else {
       if (std::strcmp(ext, "gltf") != 0) {
         ozz::log::Log() << "Unknown file extension '" << ext
-                        << "', assuming a JSON-formatted gltf." << std::endl;
+                        << "', assuming a JSON-formatted gltf." << ozz::log::endl;
       }
 
       success =
@@ -495,15 +495,15 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
 
     // Prints any errors or warnings emitted by the loader
     if (!warnings.empty()) {
-      ozz::log::Log() << "glTF parsing warnings: " << warnings << std::endl;
+      ozz::log::Log() << "glTF parsing warnings: " << warnings << ozz::log::endl;
     }
 
     if (!errors.empty()) {
-      ozz::log::Err() << "glTF parsing errors: " << errors << std::endl;
+      ozz::log::Err() << "glTF parsing errors: " << errors << ozz::log::endl;
     }
 
     if (success) {
-      ozz::log::Log() << "glTF parsed successfully." << std::endl;
+      ozz::log::Log() << "glTF parsed successfully." << ozz::log::endl;
     }
 
     if (success) {
@@ -554,7 +554,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
     (void)_types;
 
     if (m_model.scenes.empty()) {
-      ozz::log::Err() << "No scenes found." << std::endl;
+      ozz::log::Err() << "No scenes found." << ozz::log::endl;
       return false;
     }
 
@@ -568,10 +568,10 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
 
     tinygltf::Scene& scene = m_model.scenes[defaultScene];
     ozz::log::LogV() << "Importing from default scene #" << defaultScene
-                     << " with name \"" << scene.name << "\"." << std::endl;
+                     << " with name \"" << scene.name << "\"." << ozz::log::endl;
 
     if (scene.nodes.empty()) {
-      ozz::log::Err() << "Scene has no node." << std::endl;
+      ozz::log::Err() << "Scene has no node." << ozz::log::endl;
       return false;
     }
 
@@ -581,7 +581,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
     if (skins.empty()) {
       ozz::log::Log() << "No skin exists in the scene, the whole scene graph "
                          "will be considered as a skeleton."
-                      << std::endl;
+                      << ozz::log::endl;
       // Uses all scene nodes.
       for (auto& node : scene.nodes) {
         roots.push_back(node);
@@ -590,7 +590,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
       if (skins.size() > 1) {
         ozz::log::Log() << "Multiple skins exist in the scene, they will all "
                            "be exported to a single skeleton."
-                        << std::endl;
+                        << ozz::log::endl;
       }
 
       // Uses all skins roots.
@@ -615,7 +615,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
     if (!_skeleton->Validate()) {
       ozz::log::Err() << "Output skeleton failed validation. This is likely an "
                          "implementation issue."
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -655,7 +655,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
     AnimationNames animNames;
     for (size_t i = 0; i < m_model.animations.size(); ++i) {
       tinygltf::Animation& animation = m_model.animations[i];
-      assert(animation.name.length() != 0);
+      OZZ_ASSERT(animation.name.length() != 0);
       animNames.push_back(animation.name.c_str());
     }
 
@@ -673,7 +673,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
         ozz::log::LogV() << "The animation sampling rate is set to 0 "
                             "(automatic) but glTF does not carry scene frame "
                             "rate information. Assuming a sampling rate of "
-                         << _sampling_rate << "hz." << std::endl;
+                         << _sampling_rate << "hz." << ozz::log::endl;
 
         samplingRateWarn = true;
       }
@@ -685,7 +685,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
                      [_animation_name](const tinygltf::Animation& _animation) {
                        return _animation.name == _animation_name;
                      });
-    assert(gltf_animation != end(m_model.animations));
+    OZZ_ASSERT(gltf_animation != end(m_model.animations));
 
     _animation->name = gltf_animation->name.c_str();
 
@@ -739,7 +739,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
       }
 
       const tinygltf::Node* node = FindNodeByName(joint_names[i]);
-      assert(node != nullptr);
+      OZZ_ASSERT(node != nullptr);
 
       // Pads the rest pose transform for any joints which do not have an
       // associated channel for this animation
@@ -757,11 +757,11 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
     ozz::log::LogV() << "Processed animation '" << _animation->name
                      << "' (tracks: " << _animation->tracks.size()
                      << ", duration: " << _animation->duration << "s)."
-                     << std::endl;
+                     << ozz::log::endl;
 
     if (!_animation->Validate()) {
       ozz::log::Err() << "Animation '" << _animation->name
-                      << "' failed validation." << std::endl;
+                      << "' failed validation." << ozz::log::endl;
       return false;
     }
 
@@ -774,12 +774,12 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
       ozz::animation::offline::RawAnimation::JointTrack* _track) {
     // Validate interpolation type.
     if (_sampler.interpolation.empty()) {
-      ozz::log::Err() << "Invalid sampler interpolation." << std::endl;
+      ozz::log::Err() << "Invalid sampler interpolation." << ozz::log::endl;
       return false;
     }
 
     auto& input = m_model.accessors[_sampler.input];
-    assert(input.maxValues.size() == 1);
+    OZZ_ASSERT(input.maxValues.size() == 1);
 
     // The max[0] property of the input accessor is the animation duration
     // this is required to be present by the spec:
@@ -793,9 +793,9 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
       *_duration = duration;
     }
 
-    assert(input.type == TINYGLTF_TYPE_SCALAR);
+    OZZ_ASSERT(input.type == TINYGLTF_TYPE_SCALAR);
     auto& _output = m_model.accessors[_sampler.output];
-    assert(_output.type == TINYGLTF_TYPE_VEC3 ||
+    OZZ_ASSERT(_output.type == TINYGLTF_TYPE_VEC3 ||
            _output.type == TINYGLTF_TYPE_VEC4);
 
     const ozz::span<const float> timestamps = BufferView<float>(_model, input);
@@ -824,7 +824,7 @@ class GltfImporter : public ozz::animation::offline::OzzImporter {
           SampleChannel(m_model, _sampler.interpolation, _output, timestamps,
                         _sampling_rate, duration, &_track->scales);
     } else {
-      assert(false && "Invalid target path");
+      OZZ_ASSERT(false && "Invalid target path");
     }
 
     return valid;

@@ -27,7 +27,7 @@
 
 #include "ozz/base/maths/box.h"
 
-#include <limits>
+#include "ozz/base/utility.h"
 
 #include "ozz/base/maths/math_ex.h"
 #include "ozz/base/maths/simd_math.h"
@@ -36,15 +36,15 @@ namespace ozz {
 namespace math {
 
 Box::Box()
-    : min(std::numeric_limits<float>::max()),
-      max(-std::numeric_limits<float>::max()) {}
+    : min(ozz::numeric_limits<float>::max()),
+      max(-ozz::numeric_limits<float>::max()) {}
 
 Box::Box(const Float3* _points, size_t _stride, size_t _count) {
-  assert(_stride >= sizeof(Float3) &&
+  OZZ_ASSERT(_stride >= sizeof(Float3) &&
          "_stride must be greater or equal to sizeof(Float3)");
 
-  Float3 local_min(std::numeric_limits<float>::max());
-  Float3 local_max(-std::numeric_limits<float>::max());
+  Float3 local_min(ozz::numeric_limits<float>::max());
+  Float3 local_max(-ozz::numeric_limits<float>::max());
 
   const Float3* end = PointerStride(_points, _stride * _count);
   for (; _points < end; _points = PointerStride(_points, _stride)) {

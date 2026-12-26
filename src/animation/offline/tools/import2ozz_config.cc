@@ -61,7 +61,7 @@ bool ValidateExclusiveConfigOption(const ozz::options::Option& _option,
       OPTIONS_config_file.value()[0] != 0 && OPTIONS_config.value()[0] != 0;
   if (not_exclusive) {
     ozz::log::Err() << "--config and --config_file are exclusive options."
-                    << std::endl;
+                    << ozz::log::endl;
   }
   return !not_exclusive;
 }
@@ -118,7 +118,7 @@ const char* JsonTypeToString(Json::ValueType _type) {
     case Json::objectValue:
       return "object";
     default:
-      assert(false && "unknown json type");
+      OZZ_ASSERT(false && "unknown json type");
       return "unknown";
   }
 }
@@ -143,7 +143,7 @@ bool IsCompatibleType(Json::ValueType _type, Json::ValueType _expected) {
     case Json::objectValue:
       return _type == Json::objectValue;
     default:
-      assert(false && "unknown json type");
+      OZZ_ASSERT(false && "unknown json type");
       return false;
   }
 }
@@ -156,7 +156,7 @@ bool MakeDefaultArray(Json::Value& _parent, const char* _name,
   Json::Value* member = &_parent[_name];
   if (!existed) {
     member->resize(_empty ? 0 : 1);
-    assert(member->isArray());
+    OZZ_ASSERT(member->isArray());
   }
 
   // Pushes comment if there's not one already.
@@ -175,7 +175,7 @@ bool MakeDefaultObject(Json::Value& _parent, const char* _name,
   Json::Value* member = &_parent[_name];
   if (!existed) {
     *member = Json::Value(Json::objectValue);
-    assert(member->isObject());
+    OZZ_ASSERT(member->isObject());
   }
 
   // Pushes comment if there's not one already.
@@ -195,7 +195,7 @@ bool MakeDefault(Json::Value& _parent, const char* _name, _Type _value,
   Json::Value* member = &_parent[_name];
   if (!existed) {
     *member = _value;
-    assert(IsCompatibleType(member->type(), ToJsonType<_Type>::type()));
+    OZZ_ASSERT(IsCompatibleType(member->type(), ToJsonType<_Type>::type()));
   }
 
   // Pushes comment if there's not one already.
@@ -307,7 +307,7 @@ bool SanitizeTrackImport(Json::Value& _root, bool _all_options) {
                     << "\" for import track type property. Type can be float1 "
                        "to float4, point and vector (aka float3 with scene "
                        "unit and axis conversion)."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -323,7 +323,7 @@ bool SanitizeTrackMotionComponent(Json::Value& _root,
     ozz::log::Err() << "Invalid value \"" << _root["components"].asString()
                     << "\" for motion components. Components can be any "
                        "composition of x, y and z."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -336,7 +336,7 @@ bool SanitizeTrackMotionComponent(Json::Value& _root,
     ozz::log::Err() << "Invalid value \"" << reference_name
                     << "\" for root motion reference. Can be absolute, "
                        "skeleton or animation."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -423,7 +423,7 @@ bool SanitizeAnimation(Json::Value& _root, bool _all_options) {
                     << "Can be \"animation\" to use the 1st animation keyframe "
                        "as reference, or \"skeleton\" to use skeleton rest "
                        "pose."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -475,12 +475,12 @@ bool RecursiveCheck(const Json::Value& _root, const Json::Value& _expected,
     ozz::log::Err() << "Invalid type \"" << JsonTypeToString(_root.type())
                     << "\" for json member \"" << _name << "\". \""
                     << JsonTypeToString(_expected.type()) << "\" expected."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
   if (_root.isArray()) {
-    assert(_expected.isArray());
+    OZZ_ASSERT(_expected.isArray());
     for (Json::ArrayIndex i = 0; i < _root.size(); ++i) {
       std::ostringstream istr;
       istr << "[" << i << "]";
@@ -489,12 +489,12 @@ bool RecursiveCheck(const Json::Value& _root, const Json::Value& _expected,
       }
     }
   } else if (_root.isObject()) {
-    assert(_expected.isObject());
+    OZZ_ASSERT(_expected.isObject());
     for (Json::Value::iterator it = _root.begin(); it != _root.end(); it++) {
       const std::string& name = it.name();
       if (!_expected.isMember(name)) {
         ozz::log::Err() << "Invalid json member \""
-                        << _name + "." + name.c_str() << "\"." << std::endl;
+                        << _name + "." + name.c_str() << "\"." << ozz::log::endl;
         return false;
       }
       const Json::Value& expected_member = _expected[name];
@@ -516,11 +516,11 @@ std::string ToString(const Json::Value& _value) {
 
 bool DumpConfig(const char* _path, const Json::Value& _config) {
   if (_path[0] != 0) {
-    ozz::log::LogV() << "Opens config file to dump: " << _path << std::endl;
+    ozz::log::LogV() << "Opens config file to dump: " << _path << ozz::log::endl;
     std::ofstream file(_path);
     if (!file.is_open()) {
       ozz::log::Err() << "Failed to open config file to dump: \"" << _path
-                      << "\"" << std::endl;
+                      << "\"" << ozz::log::endl;
       return false;
     }
     const std::string& document = ToString(_config);
@@ -546,28 +546,28 @@ bool ProcessConfiguration(Json::Value* _config) {
     config_string = OPTIONS_config.value();
   } else if (OPTIONS_config_file.value()[0] != 0) {
     ozz::log::LogV() << "Opens config file: \"" << OPTIONS_config_file << "\"."
-                     << std::endl;
+                     << ozz::log::endl;
 
     std::ifstream file(OPTIONS_config_file.value());
     if (!file.is_open()) {
       ozz::log::Err() << "Failed to open config file: \"" << OPTIONS_config_file
-                      << "\"." << std::endl;
+                      << "\"." << ozz::log::endl;
       return false;
     }
     config_string.assign(std::istreambuf_iterator<char>(file),
                          std::istreambuf_iterator<char>());
   } else {
     ozz::log::Log() << "No configuration provided, using default configuration."
-                    << std::endl;
+                    << ozz::log::endl;
   }
 
-  ozz::log::LogV() << "Configuration string:" << std::endl
-                   << config_string << std::endl;
+  ozz::log::LogV() << "Configuration string:" << ozz::log::endl
+                   << config_string << ozz::log::endl;
 
   Json::Reader json_builder;
   if (!json_builder.parse(config_string, *_config, true)) {
     ozz::log::Err() << "Error while parsing configuration string: "
-                    << json_builder.getFormattedErrorMessages() << std::endl;
+                    << json_builder.getFormattedErrorMessages() << ozz::log::endl;
     return false;
   }
 
@@ -575,7 +575,7 @@ bool ProcessConfiguration(Json::Value* _config) {
   // unexpected members.
   Json::Value ref_config;
   if (!SanitizeRoot(ref_config, true)) {
-    assert(false && "Failed to sanitized default configuration.");
+    OZZ_ASSERT(false && "Failed to sanitized default configuration.");
   }
 
   // All format errors are reported within that function
@@ -591,8 +591,8 @@ bool ProcessConfiguration(Json::Value* _config) {
   // Dumps the config to LogV now it's sanitized.
   if (ozz::log::GetLevel() >= ozz::log::kVerbose) {
     const std::string& document = ToString(*_config);
-    ozz::log::LogV() << "Sanitized configuration:" << std::endl
-                     << document << std::endl;
+    ozz::log::LogV() << "Sanitized configuration:" << ozz::log::endl
+                     << document << ozz::log::endl;
   }
 
   // Dumps reference config to file.

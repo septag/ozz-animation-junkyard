@@ -27,12 +27,11 @@
 
 #include "ozz/animation/runtime/skeleton_utils.h"
 
-#include <assert.h>
-
-#include <cstring>
+#include "Core/StringUtil.h"  // [junkyard] Str::IsEqual instead of libc.
 
 #include "ozz/animation/runtime/local_to_model_job.h"
 #include "ozz/base/maths/soa_transform.h"
+#include "ozz/base/containers/vector.h"
 
 namespace ozz {
 namespace animation {
@@ -40,7 +39,7 @@ namespace animation {
 int FindJoint(const Skeleton& _skeleton, const char* _name) {
   const auto& names = _skeleton.joint_names();
   for (size_t i = 0; i < names.size(); ++i) {
-    if (std::strcmp(names[i], _name) == 0) {
+    if (Str::IsEqual(names[i], _name)) {
       return static_cast<int>(i);
     }
   }
@@ -50,7 +49,7 @@ int FindJoint(const Skeleton& _skeleton, const char* _name) {
 // Unpacks skeleton rest pose stored in soa format by the skeleton.
 ozz::math::Transform GetJointRestPoseLocalSpace(const Skeleton& _skeleton,
                                                 int _joint) {
-  assert(_joint >= 0 && _joint < _skeleton.num_joints() &&
+  OZZ_ASSERT(_joint >= 0 && _joint < _skeleton.num_joints() &&
          "Joint index out of range.");
 
   const ozz::math::SoaTransform& soa_transform =
@@ -83,7 +82,7 @@ ozz::vector<ozz::math::Float4x4> GetRestPoseModelSpace(
   ltm_job.output = make_span(models);
 
   [[maybe_unused]] bool valid = ltm_job.Run();
-  assert(valid && "LocalToModelJob with rest pose should be valid.");
+  OZZ_ASSERT(valid && "LocalToModelJob with rest pose should be valid.");
 
   return models;
 }

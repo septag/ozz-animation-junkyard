@@ -27,13 +27,14 @@
 
 #include "ozz/animation/runtime/track.h"
 
-#include <cassert>
 
 #include "ozz/base/io/archive.h"
 #include "ozz/base/log.h"
 #include "ozz/base/maths/math_archive.h"
 #include "ozz/base/maths/math_ex.h"
 #include "ozz/base/memory/allocator.h"
+#include "ozz/base/utility.h"
+#include "Core/StringUtil.h"  // [junkyard] Str::Len/Compare instead of libc.
 
 namespace ozz {
 namespace animation {
@@ -45,16 +46,16 @@ Track<_ValueType>::Track() : name_(nullptr) {}
 
 template <typename _ValueType>
 Track<_ValueType>::Track(Track<_ValueType>&& _other) {
-  *this = std::move(_other);
+  *this = ozz::move(_other);
 }
 
 template <typename _ValueType>
 Track<_ValueType>& Track<_ValueType>::operator=(Track<_ValueType>&& _other) {
-  std::swap(allocation_, _other.allocation_);
-  std::swap(ratios_, _other.ratios_);
-  std::swap(values_, _other.values_);
-  std::swap(steps_, _other.steps_);
-  std::swap(name_, _other.name_);
+  ozz::swap(allocation_, _other.allocation_);
+  ozz::swap(ratios_, _other.ratios_);
+  ozz::swap(values_, _other.values_);
+  ozz::swap(steps_, _other.steps_);
+  ozz::swap(name_, _other.name_);
   return *this;
 }
 
@@ -65,7 +66,7 @@ Track<_ValueType>::~Track() {
 
 template <typename _ValueType>
 void Track<_ValueType>::Allocate(size_t _keys_count, size_t _name_len) {
-  assert(allocation_ == nullptr && "Already allocated");
+  OZZ_ASSERT(allocation_ == nullptr && "Already allocated");
 
   // Distributes buffer memory while ensuring proper alignment (serves larger
   // alignment values first).
@@ -93,7 +94,7 @@ void Track<_ValueType>::Allocate(size_t _keys_count, size_t _name_len) {
   name_ =
       _name_len > 0 ? fill_span<char>(buffer, _name_len + 1).data() : nullptr;
 
-  assert(buffer.empty() && "Whole buffer should be consumed");
+  OZZ_ASSERT(buffer.empty() && "Whole buffer should be consumed");
 }
 
 template <typename _ValueType>
@@ -115,7 +116,7 @@ void Track<_ValueType>::Save(ozz::io::OArchive& _archive) const {
   uint32_t num_keys = static_cast<uint32_t>(ratios_.size());
   _archive << num_keys;
 
-  const size_t name_len = name_ ? std::strlen(name_) : 0;
+  const size_t name_len = name_ ? Str::Len(name_) : 0;
   _archive << static_cast<int32_t>(name_len);
 
   _archive << ozz::io::MakeArray(ratios_);
@@ -131,7 +132,7 @@ void Track<_ValueType>::Load(ozz::io::IArchive& _archive, uint32_t _version) {
   Deallocate();
 
   if (_version > 1) {
-    log::Err() << "Unsupported Track version " << _version << "." << std::endl;
+    log::Err() << "Unsupported Track version " << _version << "." << ozz::log::endl;
     return;
   }
 

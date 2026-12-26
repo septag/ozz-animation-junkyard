@@ -27,7 +27,6 @@
 
 #include "ozz/geometry/runtime/skinning_job.h"
 
-#include <cassert>
 
 #include "ozz/base/maths/simd_math.h"
 
@@ -134,20 +133,20 @@ bool SkinningJob::Validate() const {
 
 // Implements pre-conditions assertions.
 #define ASSERT_P()                                          \
-  assert(_job.vertex_count && !_job.in_positions.empty() && \
+  OZZ_ASSERT(_job.vertex_count && !_job.in_positions.empty() && \
          _job.in_normals.empty());
 
 #define ASSERT_PN()                                         \
-  assert(_job.vertex_count && !_job.in_positions.empty() && \
+  OZZ_ASSERT(_job.vertex_count && !_job.in_positions.empty() && \
          !_job.in_normals.empty() && _job.in_tangents.empty());
 
 #define ASSERT_PNT()                                        \
-  assert(_job.vertex_count && !_job.in_positions.empty() && \
+  OZZ_ASSERT(_job.vertex_count && !_job.in_positions.empty() && \
          !_job.in_normals.empty() && !_job.in_tangents.empty());
 
 #define ASSERT_NOIT()
 
-#define ASSERT_IT() assert(!_job.joint_inverse_transpose_matrices.empty());
+#define ASSERT_IT() OZZ_ASSERT(!_job.joint_inverse_transpose_matrices.empty());
 
 // Implements loop initializations for positions, ...
 #define INIT_P()                                              \
@@ -482,14 +481,14 @@ bool SkinningJob::Run() const {
 
   // Find skinning function index.
   const size_t it = !joint_inverse_transpose_matrices.empty();
-  assert(it < OZZ_ARRAY_SIZE(kSkinningFct));
+  OZZ_ASSERT(it < OZZ_ARRAY_SIZE(kSkinningFct));
   const size_t inf =
       static_cast<size_t>(influences_count) > OZZ_ARRAY_SIZE(kSkinningFct[0])
           ? OZZ_ARRAY_SIZE(kSkinningFct[0]) - 1
           : influences_count - 1;
-  assert(inf < OZZ_ARRAY_SIZE(kSkinningFct[0]));
+  OZZ_ASSERT(inf < OZZ_ARRAY_SIZE(kSkinningFct[0]));
   const size_t fct = !in_normals.empty() + !in_tangents.empty();
-  assert(fct < OZZ_ARRAY_SIZE(kSkinningFct[0][0]));
+  OZZ_ASSERT(fct < OZZ_ARRAY_SIZE(kSkinningFct[0][0]));
 
   // Calls skinning function. Cannot fail because job is valid.
   kSkinningFct[it][inf][fct](*this);

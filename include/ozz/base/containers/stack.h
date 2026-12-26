@@ -25,17 +25,38 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #ifndef OZZ_OZZ_BASE_CONTAINERS_STACK_H_
 #define OZZ_OZZ_BASE_CONTAINERS_STACK_H_
 
-#include <stack>
+// [junkyard] STL-free replacement for std::stack, implemented on top of
+// ozz::vector (instead of std::deque).
 
-#include "deque.h"
+#include "ozz/base/containers/vector.h"
 
 namespace ozz {
-// Redirects std::stack to ozz::stack in order to replace std default allocator
-// by ozz::StdAllocator.
-template <class _Ty, class _Container = typename ozz::deque<_Ty>>
-using stack = std::stack<_Ty, _Container>;
+template <class _Ty, class _Container = ozz::vector<_Ty>>
+class stack {
+ public:
+  typedef _Ty value_type;
+  typedef size_t size_type;
+  typedef _Container container_type;
+
+  bool empty() const { return c_.empty(); }
+  size_type size() const { return c_.size(); }
+  _Ty& top() { return c_.back(); }
+  const _Ty& top() const { return c_.back(); }
+  void push(const _Ty& _value) { c_.push_back(_value); }
+  void push(_Ty&& _value) { c_.push_back(ozz::move(_value)); }
+  template <typename... _Args>
+  _Ty& emplace(_Args&&... _args) {
+    return c_.emplace_back(ozz::forward<_Args>(_args)...);
+  }
+  void pop() { c_.pop_back(); }
+  void swap(stack& _other) { c_.swap(_other.c_); }
+
+ private:
+  _Container c_;
+};
 }  // namespace ozz
 #endif  // OZZ_OZZ_BASE_CONTAINERS_STACK_H_

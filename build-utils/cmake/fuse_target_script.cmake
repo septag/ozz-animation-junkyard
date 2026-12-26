@@ -36,6 +36,13 @@ foreach(internal_include_line ${internal_include_lines})
   STRING(REGEX REPLACE "#include \"([^\"]+)\"" "\\1" internal_include_file "${internal_include_line}" )
 
   cmake_path(APPEND ozz_fuse_src_dir "src" "${internal_include_file}" OUTPUT_VARIABLE internal_src_file)
+
+  # [junkyard] Includes that aren't ozz private files (ie: "Core/Log.h" from
+  # Junkyard) are left untouched.
+  if(NOT EXISTS "${internal_src_file}")
+    continue()
+  endif()
+
   file(READ "${internal_src_file}" internal_src_file_content)
 
   string(REPLACE "${internal_include_line}" "\n// Includes internal include file ${internal_include_file}\n\n${internal_src_file_content}" output_content "${output_content}")

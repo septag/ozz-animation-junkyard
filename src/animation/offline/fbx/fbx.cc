@@ -42,7 +42,7 @@ FbxManagerInstance::FbxManagerInstance() : fbx_manager_(nullptr) {
 
   // Logs SDK version.
   ozz::log::Log() << "FBX importer version " << fbx_manager_->GetVersion()
-                  << "." << std::endl;
+                  << "." << ozz::log::endl;
 }
 
 FbxManagerInstance::~FbxManagerInstance() {
@@ -117,16 +117,16 @@ void FbxSceneLoader::ImportScene(FbxImporter* _importer,
   {
     const FbxString error = _importer->GetStatus().GetErrorString();
     ozz::log::Err() << "FbxImporter initialization failed with error: "
-                    << error.Buffer() << std::endl;
+                    << error.Buffer() << ozz::log::endl;
 
     if (_importer->GetStatus().GetCode() == FbxStatus::eInvalidFileVersion) {
       ozz::log::Err() << "FBX file version is " << major << "." << minor << "."
-                      << revision << "." << std::endl;
+                      << revision << "." << ozz::log::endl;
     }
   } else {
     if (_importer->IsFBX()) {
       ozz::log::Log() << "FBX file version is " << major << "." << minor << "."
-                      << revision << "." << std::endl;
+                      << revision << "." << ozz::log::endl;
     }
 
     // Load the scene.
@@ -143,7 +143,7 @@ void FbxSceneLoader::ImportScene(FbxImporter* _importer,
 
       if (!imported &&
           _importer->GetStatus().GetCode() == FbxStatus::ePasswordError) {
-        ozz::log::Err() << "Incorrect password." << std::endl;
+        ozz::log::Err() << "Incorrect password." << ozz::log::endl;
 
         // scene_ will be destroyed because imported is false.
       }
@@ -222,7 +222,7 @@ ozz::math::Float4x4 BuildAxisSystemMatrix(const FbxAxisSystem& _system) {
       break;
     }
     default: {
-      assert(false && "Invalid FbxAxisSystem");
+      OZZ_ASSERT(false && "Invalid FbxAxisSystem");
       break;
     }
   }
@@ -302,7 +302,7 @@ math::Float3 FbxSystemConverter::ConvertVector(const FbxVector4& _p) const {
 
 bool FbxSystemConverter::ConvertTransform(const FbxAMatrix& _m,
                                           math::Transform* _transform) const {
-  assert(_transform);
+  OZZ_ASSERT(_transform);
 
   const math::Float4x4 matrix = ConvertMatrix(_m);
   if (ToAffine(matrix, _transform)) {

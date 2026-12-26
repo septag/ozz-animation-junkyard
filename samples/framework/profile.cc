@@ -30,8 +30,8 @@
 #include "framework/profile.h"
 #include "framework/internal/renderer_impl.h"
 
-#include <cfloat>
-#include <cmath>
+#include <float.h>
+#include "ozz/base/cmath.h"
 
 #include "ozz/base/memory/allocator.h"
 
@@ -104,7 +104,7 @@ Record::Statistics Record::GetStatistics() {
   // Stores outputs.
   /*
   int exponent;
-  std::frexp(_f, &exponent);
+  ozz::frexp(_f, &exponent);
   float upper = pow(2.f, exponent);
   statistics.max = func(statistics.max);*/
 

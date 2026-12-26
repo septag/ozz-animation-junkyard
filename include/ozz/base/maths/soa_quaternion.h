@@ -28,7 +28,6 @@
 #ifndef OZZ_OZZ_BASE_MATHS_SOA_QUATERNION_H_
 #define OZZ_OZZ_BASE_MATHS_SOA_QUATERNION_H_
 
-#include <cassert>
 
 #include "ozz/base/maths/soa_float.h"
 #include "ozz/base/platform.h"

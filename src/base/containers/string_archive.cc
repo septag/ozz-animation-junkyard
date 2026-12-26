@@ -29,6 +29,7 @@
 
 #include "ozz/base/io/archive.h"
 #include "ozz/base/maths/math_ex.h"
+#include "ozz/base/containers/string.h"
 
 namespace ozz {
 namespace io {

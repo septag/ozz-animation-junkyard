@@ -32,7 +32,7 @@
 #error "This header is private, it cannot be included from public headers."
 #endif  // OZZ_INCLUDE_PRIVATE_HEADER
 
-#include <cstring>
+#include <string.h>
 
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/maths/math_ex.h"
@@ -110,7 +110,7 @@ class GlImmediateRenderer {
     }
 
     // Copy this last vertex.
-    std::memcpy(buffer_.data() + size_, &_vertex, sizeof(_Ty));
+    memcpy(buffer_.data() + size_, &_vertex, sizeof(_Ty));
     size_ = new_size;
   }
 

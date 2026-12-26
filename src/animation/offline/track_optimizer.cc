@@ -27,8 +27,7 @@
 
 #include "ozz/animation/offline/track_optimizer.h"
 
-#include <cassert>
-#include <cstddef>
+#include <stddef.h>
 
 // Internal include file
 #define OZZ_INCLUDE_PRIVATE_HEADER  // Allows to include private headers.
@@ -38,6 +37,7 @@
 
 // Needs runtime track to access TrackPolicy.
 #include "ozz/animation/runtime/track.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace animation {
@@ -58,10 +58,10 @@ struct Adapter {
 
   _KeyFrame Lerp(const _KeyFrame& _left, const _KeyFrame& _right,
                  const _KeyFrame& _ref) const {
-    assert(Decimable(_ref));
+    OZZ_ASSERT(Decimable(_ref));
     const float alpha =
         (_ref.ratio - _left.ratio) / (_right.ratio - _left.ratio);
-    assert(alpha >= 0.f && alpha <= 1.f);
+    OZZ_ASSERT(alpha >= 0.f && alpha <= 1.f);
     const _KeyFrame key = {_ref.interpolation, _ref.ratio,
                            Policy::Lerp(_left.value, _right.value, alpha)};
     return key;
@@ -122,7 +122,7 @@ bool TrackOptimizer::operator()(const RawFloat4Track& _input,
 }
 bool TrackOptimizer::operator()(const RawQuaternionTrack& _input,
                                 RawQuaternionTrack* _output) const {
-  return Optimize(1.f - std::cos(.5f * tolerance), _input, _output);
+  return Optimize(1.f - ozz::cos(.5f * tolerance), _input, _output);
 }
 }  // namespace offline
 }  // namespace animation

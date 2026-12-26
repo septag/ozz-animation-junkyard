@@ -28,6 +28,7 @@
 #include "ozz/animation/runtime/motion_blending_job.h"
 
 #include "ozz/base/maths/transform.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace animation {
@@ -73,7 +74,7 @@ bool MotionBlendingJob::Run() const {
     // Accumulates weighted rotation (NLerp). Makes sure quaternions are on the
     // same hemisphere to lerp the shortest arc (using -Q otherwise).
     const float signed_weight =
-        std::copysign(weight, Dot(dr, layer.delta->rotation));
+        ozz::copysign(weight, Dot(dr, layer.delta->rotation));
     dr = dr + layer.delta->rotation * signed_weight;
   }
 

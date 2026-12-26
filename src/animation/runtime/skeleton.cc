@@ -27,7 +27,7 @@
 
 #include "ozz/animation/runtime/skeleton.h"
 
-#include <cstring>
+#include "Core/StringUtil.h"  // [junkyard] Str::Len/Compare instead of libc.
 
 #include "ozz/base/io/archive.h"
 #include "ozz/base/log.h"
@@ -35,17 +35,18 @@
 #include "ozz/base/maths/soa_math_archive.h"
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/memory/allocator.h"
+#include "ozz/base/utility.h"
 
 namespace ozz {
 namespace animation {
 
-Skeleton::Skeleton(Skeleton&& _other) { *this = std::move(_other); }
+Skeleton::Skeleton(Skeleton&& _other) { *this = ozz::move(_other); }
 
 Skeleton& Skeleton::operator=(Skeleton&& _other) {
-  std::swap(allocation_, _other.allocation_);
-  std::swap(joint_rest_poses_, _other.joint_rest_poses_);
-  std::swap(joint_parents_, _other.joint_parents_);
-  std::swap(joint_names_, _other.joint_names_);
+  ozz::swap(allocation_, _other.allocation_);
+  ozz::swap(joint_rest_poses_, _other.joint_rest_poses_);
+  ozz::swap(joint_parents_, _other.joint_parents_);
+  ozz::swap(joint_names_, _other.joint_names_);
 
   return *this;
 }
@@ -60,7 +61,7 @@ char* Skeleton::Allocate(size_t _chars_size, size_t _num_joints) {
                     alignof(int16_t) >= alignof(char),
                 "Must serve larger alignment values first)");
 
-  assert(allocation_ == nullptr && "Already allocated");
+  OZZ_ASSERT(allocation_ == nullptr && "Already allocated");
 
   // Early out if no joint.
   if (_num_joints == 0) {
@@ -92,7 +93,7 @@ char* Skeleton::Allocate(size_t _chars_size, size_t _num_joints) {
   joint_parents_ = fill_span<int16_t>(buffer, _num_joints);
 
   // Remaining buffer will be used to store joint names.
-  assert(buffer.size_bytes() == _chars_size &&
+  OZZ_ASSERT(buffer.size_bytes() == _chars_size &&
          "Whole buffer should be consumed");
   return reinterpret_cast<char*>(buffer.data());
 }
@@ -115,7 +116,7 @@ void Skeleton::Save(ozz::io::OArchive& _archive) const {
   // joint_names_[0].
   size_t chars_count = 0;
   for (int i = 0; i < num_joints; ++i) {
-    chars_count += (std::strlen(joint_names_[i]) + 1) * sizeof(char);
+    chars_count += (Str::Len(joint_names_[i]) + 1) * sizeof(char);
   }
   _archive << static_cast<int32_t>(chars_count);
   _archive << ozz::io::MakeArray(joint_names_[0], chars_count);
@@ -129,7 +130,7 @@ void Skeleton::Load(ozz::io::IArchive& _archive, uint32_t _version) {
 
   if (_version != 2) {
     log::Err() << "Unsupported Skeleton version " << _version << "."
-               << std::endl;
+               << ozz::log::endl;
     return;
   }
 
@@ -153,7 +154,7 @@ void Skeleton::Load(ozz::io::IArchive& _archive, uint32_t _version) {
 
   // Fixes up array of pointers.
   for (int i = 0; i < num_joints;
-       joint_names_[i] = cursor, cursor += std::strlen(cursor) + 1, ++i) {
+       joint_names_[i] = cursor, cursor += Str::Len(cursor) + 1, ++i) {
   }
 
   _archive >> ozz::io::MakeArray(joint_parents_);

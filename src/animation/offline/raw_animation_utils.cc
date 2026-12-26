@@ -27,11 +27,12 @@
 
 #include "ozz/animation/offline/raw_animation_utils.h"
 
-#include <algorithm>
-#include <limits>
-#include <numeric>
+#include "ozz/base/algorithm.h"
+#include "ozz/base/utility.h"
 
 #include "ozz/animation/runtime/skeleton.h"
+#include "ozz/base/cmath.h"
+#include "ozz/base/containers/vector.h"
 
 namespace ozz {
 namespace animation {
@@ -94,14 +95,14 @@ typename _Track::value_type::Value SampleComponent(const _Track& _track,
     return _track.back().value;
   } else {
     // Needs to interpolate the 2 keyframes before and after _time.
-    assert(_track.size() >= 2);
+    OZZ_ASSERT(_track.size() >= 2);
     // First find the 2 keys.
     const typename _Track::value_type cmp = {_time,
                                              _Track::value_type::identity()};
     typename _Track::const_pointer it =
-        std::lower_bound(array_begin(_track), array_end(_track), cmp,
+        ozz::lower_bound(array_begin(_track), array_end(_track), cmp,
                          Less<typename _Track::value_type>);
-    assert(it > array_begin(_track) && it < array_end(_track));
+    OZZ_ASSERT(it > array_begin(_track) && it < array_end(_track));
 
     // Then interpolate them at t = _time.
     const typename _Track::const_reference right = it[0];
@@ -122,7 +123,7 @@ void SampleTrack_NoValidate(const RawAnimation::JointTrack& _track, float _time,
 
 bool SampleTrack(const RawAnimation::JointTrack& _track, float _time,
                  ozz::math::Transform* _transform) {
-  if (!_track.Validate(std::numeric_limits<float>::infinity())) {
+  if (!_track.Validate(ozz::numeric_limits<float>::infinity())) {
     return false;
   }
 
@@ -152,7 +153,7 @@ bool SampleAnimation(const RawAnimation& _animation, float _time,
   return true;
 }
 
-std::pair<bool, ozz::vector<std::pair<float, math::Float4x4>>>
+ozz::pair<bool, ozz::vector<ozz::pair<float, math::Float4x4>>>
 SampleTrackModelSpace(const RawAnimation& _animation,
                       const ozz::animation::Skeleton& _skeleton, int _joint) {
   if (!_animation.Validate() ||
@@ -168,7 +169,7 @@ SampleTrackModelSpace(const RawAnimation& _animation,
        parent = _skeleton.joint_parents()[parent]) {
     hierarchy.push_back(parent);
   }
-  std::reverse(hierarchy.begin(), hierarchy.end());
+  ozz::reverse(hierarchy.begin(), hierarchy.end());
 
   // Track needs to be sampled allong all time points of the animation, not only
   // its own keyframes as it can be influenced by parent joints.
@@ -180,7 +181,7 @@ SampleTrackModelSpace(const RawAnimation& _animation,
 
   // For each time point, samples the whole skeleton in local space, then
   // converts the requested joint to model space.
-  ozz::vector<std::pair<float, math::Float4x4>> models;
+  ozz::vector<ozz::pair<float, math::Float4x4>> models;
   for (const float time : time_points) {
     // Samples starting from the root joint, accumulate to model space.
     auto model = ozz::math::Float4x4::identity();
@@ -197,14 +198,14 @@ SampleTrackModelSpace(const RawAnimation& _animation,
   return {true, models};
 }
 
-std::pair<bool, ozz::vector<float>> ExtractTimePoints(
+ozz::pair<bool, ozz::vector<float>> ExtractTimePoints(
     const RawAnimation& _animation) {
   ozz::vector<int16_t> joints(_animation.num_tracks());
-  std::iota(joints.begin(), joints.end(), int16_t{0});
+  ozz::iota(joints.begin(), joints.end(), int16_t{0});
   return ExtractTimePoints(_animation, make_span(joints));
 }
 
-std::pair<bool, ozz::vector<float>> ExtractTimePoints(
+ozz::pair<bool, ozz::vector<float>> ExtractTimePoints(
     const RawAnimation& _animation, const ozz::span<const int16_t>& _joints) {
   if (!_animation.Validate()) {
     return {false, {}};
@@ -218,12 +219,12 @@ std::pair<bool, ozz::vector<float>> ExtractTimePoints(
     }
     const RawAnimation::JointTrack& track = _animation.tracks[i];
     auto copyfn = [&times](const auto& k) { times.push_back(k.time); };
-    std::for_each(track.translations.begin(), track.translations.end(), copyfn);
-    std::for_each(track.rotations.begin(), track.rotations.end(), copyfn);
-    std::for_each(track.scales.begin(), track.scales.end(), copyfn);
+    ozz::for_each(track.translations.begin(), track.translations.end(), copyfn);
+    ozz::for_each(track.rotations.begin(), track.rotations.end(), copyfn);
+    ozz::for_each(track.scales.begin(), track.scales.end(), copyfn);
 
-    std::sort(times.begin(), times.end());
-    times.erase(std::unique(times.begin(), times.end()), times.end());
+    ozz::sort(times.begin(), times.end());
+    times.erase(ozz::unique(times.begin(), times.end()), times.end());
   }
 
   return {true, times};
@@ -232,7 +233,7 @@ std::pair<bool, ozz::vector<float>> ExtractTimePoints(
 FixedRateSamplingTime::FixedRateSamplingTime(float _duration, float _frequency)
     : duration_(_duration),
       period_(1.f / _frequency),
-      num_keys_(static_cast<size_t>(std::ceil(1.f + _duration * _frequency))) {}
+      num_keys_(static_cast<size_t>(ozz::ceil(1.f + _duration * _frequency))) {}
 
 }  // namespace offline
 }  // namespace animation

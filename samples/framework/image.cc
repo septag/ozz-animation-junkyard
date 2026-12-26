@@ -62,16 +62,16 @@ bool WriteTGA(const char* _filename, int _width, int _height,
     uint32_t p;
   };
 
-  assert(_filename && _src_buffer);
+  OZZ_ASSERT(_filename && _src_buffer);
 
   ozz::log::LogV() << "Write image to TGA file \"" << _filename << "\"."
-                   << std::endl;
+                   << ozz::log::endl;
 
   // Opens output file.
   ozz::io::File file(_filename, "wb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open file \"" << _filename
-                    << "\" for writing." << std::endl;
+                    << "\" for writing." << ozz::log::endl;
     return false;
   }
 
@@ -117,7 +117,7 @@ bool WriteTGA(const char* _filename, int _width, int _height,
 
   size_t dest_size = 0;
   if (HasAlpha(_src_format)) {
-    assert(Stride(_src_format) == 4);
+    OZZ_ASSERT(Stride(_src_format) == 4);
     const int src_pitch = _width * 4;
     const int src_size = _height * src_pitch;
     if (_write_alpha) {
@@ -137,7 +137,7 @@ bool WriteTGA(const char* _filename, int _width, int _height,
           }
         }
         // Finishes the line.
-        assert(count > 0 && count <= 128);
+        OZZ_ASSERT(count > 0 && count <= 128);
         PUSH_PIXEL_RGBA(dest_buffer, dest_size, count, current, mapping);
       }
     } else {
@@ -157,12 +157,12 @@ bool WriteTGA(const char* _filename, int _width, int _height,
           }
         }
         // Finishes the line.
-        assert(count > 0 && count <= 128);
+        OZZ_ASSERT(count > 0 && count <= 128);
         PUSH_PIXEL_RGB(dest_buffer, dest_size, count, current, mapping);
       }
     }
   } else {  // Source has no alpha channel.
-    assert(Stride(_src_format) == 3);
+    OZZ_ASSERT(Stride(_src_format) == 3);
     const int src_pitch = _width * 3;
     const int src_size = _height * src_pitch;
     if (_write_alpha) {
@@ -182,7 +182,7 @@ bool WriteTGA(const char* _filename, int _width, int _height,
           }
         }
         // Finishes the line.
-        assert(count > 0 && count <= 128);
+        OZZ_ASSERT(count > 0 && count <= 128);
         PUSH_PIXEL_RGBA(dest_buffer, dest_size, count, current, mapping);
       }
     } else {
@@ -202,7 +202,7 @@ bool WriteTGA(const char* _filename, int _width, int _height,
           }
         }
         // Finishes the line.
-        assert(count > 0 && count <= 128);
+        OZZ_ASSERT(count > 0 && count <= 128);
         PUSH_PIXEL_RGB(dest_buffer, dest_size, count, current, mapping);
       }
     }

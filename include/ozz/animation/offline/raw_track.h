@@ -29,7 +29,7 @@
 #define OZZ_OZZ_ANIMATION_OFFLINE_RAW_TRACK_H_
 
 #include "ozz/animation/offline/export.h"
-#include "ozz/base/containers/string.h"
+#include "ozz/base/containers/fixed_string.h"
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/io/archive_traits.h"
 #include "ozz/base/maths/quaternion.h"
@@ -103,7 +103,8 @@ struct OZZ_ANIMOFFLINE_DLL RawTrack {
   Keyframes keyframes;
 
   // Name of the track.
-  string name;
+  // [junkyard] Fixed capacity name (OZZ_MAX_NAME_LENGTH), no allocation.
+  ozz::name_string name;
 };
 }  // namespace internal
 

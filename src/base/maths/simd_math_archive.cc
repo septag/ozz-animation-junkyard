@@ -27,7 +27,6 @@
 
 #include "ozz/base/maths/simd_math_archive.h"
 
-#include <cassert>
 
 #include "ozz/base/io/archive.h"
 

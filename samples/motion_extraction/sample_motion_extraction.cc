@@ -50,6 +50,8 @@
 #include "ozz/base/maths/transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/utility.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -190,8 +192,8 @@ class MotionExtractionSampleApplication : public ozz::sample::Application {
         if (!position_track || !rotation_track) {
           return false;
         }
-        motion_track_.position = std::move(*position_track);
-        motion_track_.rotation = std::move(*rotation_track);
+        motion_track_.position = ozz::move(*position_track);
+        motion_track_.rotation = ozz::move(*rotation_track);
       }
     } else {
       // No motion extraction, reset motion track
@@ -213,7 +215,7 @@ class MotionExtractionSampleApplication : public ozz::sample::Application {
       if (!rt_animation) {
         return false;
       }
-      animation_ = std::move(*rt_animation);
+      animation_ = ozz::move(*rt_animation);
 
       // Animation was changed, context needs to know.
       context_.Invalidate();

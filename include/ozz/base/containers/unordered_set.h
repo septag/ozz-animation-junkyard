@@ -25,28 +25,13 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #ifndef OZZ_OZZ_BASE_CONTAINERS_UNORDERED_SET_H_
 #define OZZ_OZZ_BASE_CONTAINERS_UNORDERED_SET_H_
 
-#include <unordered_set>
+// [junkyard] ozz::unordered_set was a redirection of a std container. It is not used by
+// ozz libraries, so it is not implemented in the STL-free (Junkyard) build.
+// Use ozz::vector, ozz::map, ozz::set or Junkyard Core containers instead.
+#error "ozz/base/containers/unordered_set.h is not supported in the Junkyard (STL-free) build."
 
-#include "ozz/base/containers/std_allocator.h"
-
-namespace ozz {
-// Redirects std::unordered_set to ozz::UnorderedSet in order to replace std
-// default allocator by ozz::StdAllocator.
-template <class _Key, class _Hash = std::hash<_Key>,
-          class _KeyEqual = std::equal_to<_Key>,
-          class _Allocator = ozz::StdAllocator<_Key> >
-using unordered_set =
-    std::unordered_set<_Key, _Hash, _KeyEqual, _Allocator>;
-
-// Redirects std::unordered_multiset to ozz::UnorderedMultiSet in order to
-// replace std default allocator by ozz::StdAllocator.
-template <class _Key, class _Hash = std::hash<_Key>,
-          class _KeyEqual = std::equal_to<_Key>,
-          class _Allocator = ozz::StdAllocator<_Key> >
-using unordered_multiset =
-    std::unordered_multiset<_Key, _Hash, _KeyEqual, _Allocator>;
-}  // namespace ozz
 #endif  // OZZ_OZZ_BASE_CONTAINERS_UNORDERED_SET_H_

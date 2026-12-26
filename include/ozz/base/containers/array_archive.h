@@ -34,25 +34,25 @@
 namespace ozz {
 namespace io {
 
-OZZ_IO_TYPE_NOT_VERSIONABLE_T2(class _Ty, size_t _N, std::array<_Ty, _N>)
+OZZ_IO_TYPE_NOT_VERSIONABLE_T2(class _Ty, size_t _N, ozz::array<_Ty, _N>)
 
 template <class _Ty, size_t _N>
-struct Extern<std::array<_Ty, _N>> {
+struct Extern<ozz::array<_Ty, _N>> {
   inline static void Save(OArchive& _archive,
-                          const std::array<_Ty, _N>* _values, size_t _count) {
+                          const ozz::array<_Ty, _N>* _values, size_t _count) {
     if (void(0), _N != 0) {
       for (size_t i = 0; i < _count; i++) {
-        const std::array<_Ty, _N>& array = _values[i];
+        const ozz::array<_Ty, _N>& array = _values[i];
         _archive << ozz::io::MakeArray(array.data(), _N);
       }
     }
   }
-  inline static void Load(IArchive& _archive, std::array<_Ty, _N>* _values,
+  inline static void Load(IArchive& _archive, ozz::array<_Ty, _N>* _values,
                           size_t _count, uint32_t _version) {
     (void)_version;
     if (void(0), _N != 0) {
       for (size_t i = 0; i < _count; i++) {
-        std::array<_Ty, _N>& array = _values[i];
+        ozz::array<_Ty, _N>& array = _values[i];
         _archive >> ozz::io::MakeArray(array.data(), _N);
       }
     }

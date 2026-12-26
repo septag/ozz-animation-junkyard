@@ -30,7 +30,7 @@
 #include "ozz/base/io/archive.h"
 #include "ozz/base/maths/math_archive.h"
 
-#include "ozz/base/containers/string_archive.h"
+#include "ozz/base/containers/fixed_string_archive.h"
 #include "ozz/base/containers/vector_archive.h"
 
 namespace ozz {

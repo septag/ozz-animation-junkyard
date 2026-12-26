@@ -29,10 +29,9 @@
 
 #include "imgui_impl.h"
 
-#include <cassert>
-#include <cmath>
-#include <cstdio>
-#include <cstring>
+#include "ozz/base/cmath.h"
+#include <stdio.h>
+#include <string.h>
 
 #include "immediate.h"
 #include "ozz/base/maths/math_constant.h"
@@ -40,6 +39,7 @@
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/base/memory/allocator.h"
 #include "renderer_impl.h"
+#include "ozz/base/containers/array.h"
 
 namespace ozz {
 namespace sample {
@@ -96,10 +96,10 @@ const float kCircleRadius = 32.f;
 
 bool FormatFloat(float _value, char* _string, const char* _string_end) {
   char buffer[16];
-  std::snprintf(buffer, sizeof(buffer), "%.03f", _value);
+  snprintf(buffer, sizeof(buffer), "%.03f", _value);
   buffer[5] = '\0';  // Ensures as maximum of n characters.
   const intptr_t buff_size = _string_end - _string;
-  const int ret = std::snprintf(_string, buff_size, "%s\n", buffer);
+  const int ret = snprintf(_string, buff_size, "%s\n", buffer);
   return ret > 0 && ret < buff_size;
 }
 
@@ -1190,12 +1190,12 @@ void ImGuiImpl::StrokeRect(const math::RectFloat& _rect, float _radius,
 }
 
 void ImGuiImpl::InitializeCircle() {
-  assert((kCircleSegments & 3) == 0);  // kCircleSegments must be multiple of 4.
+  OZZ_ASSERT((kCircleSegments & 3) == 0);  // kCircleSegments must be multiple of 4.
 
   for (int i = 0; i < kCircleSegments; ++i) {
     const float angle = i * math::k2Pi / kCircleSegments;
-    const float cos = std::cos(angle) * kCircleRadius;
-    const float sin = std::sin(angle) * kCircleRadius;
+    const float cos = ozz::cos(angle) * kCircleRadius;
+    const float sin = ozz::sin(angle) * kCircleRadius;
     circle_[i][0] = cos + (cos >= 0.f ? 0.5f : -0.5f);
     circle_[i][1] = sin + (sin >= 0.f ? 0.5f : -0.5f);
   }
@@ -1289,7 +1289,7 @@ const ImGuiImpl::Font ImGuiImpl::font_ = {
 
 void ImGuiImpl::InitalizeFont() {
   // Builds font texture.
-  assert(static_cast<size_t>(font_.texture_width * font_.texture_height) >=
+  OZZ_ASSERT(static_cast<size_t>(font_.texture_width * font_.texture_height) >=
          font_.pixels_size * 8);
 
   const size_t buffer_size = 4 * font_.texture_width * font_.texture_height;
@@ -1328,7 +1328,7 @@ void ImGuiImpl::InitalizeFont() {
       static_cast<float>(font_.glyph_height) / font_.texture_height;
 
   const int num_glyphes = static_cast<int>(OZZ_ARRAY_SIZE(glyphes_));
-  assert(num_glyphes >= font_.glyph_start + font_.glyph_count);
+  OZZ_ASSERT(num_glyphes >= font_.glyph_start + font_.glyph_count);
   for (int i = 0; i < num_glyphes; ++i) {
     if (i >= font_.glyph_start && i < font_.glyph_start + font_.glyph_count) {
       Glyph& glyph = glyphes_[i];

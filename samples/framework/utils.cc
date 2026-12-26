@@ -27,8 +27,7 @@
 
 #include "framework/utils.h"
 
-#include <cassert>
-#include <limits>
+#include "ozz/base/utility.h"
 
 #include "framework/imgui.h"
 #include "framework/mesh.h"
@@ -48,6 +47,11 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/memory/allocator.h"
 #include "ozz/geometry/runtime/skinning_job.h"
+
+// [junkyard] Timer.
+#include "Core/System.h"
+#include "ozz/base/cmath.h"
+#include "ozz/base/containers/vector.h"
 
 namespace ozz {
 namespace sample {
@@ -82,12 +86,12 @@ int PlaybackController::set_time_ratio(float _ratio) {
     // Split into integral and fractional parts.
     // frac in (-1,1), loopsf is integral part as float
     float loopsf = 0.0f;
-    float frac = std::modf(_ratio, &loopsf);
+    float frac = ozz::modf(_ratio, &loopsf);
 
     constexpr float eps = 1e-6f;
-    if (std::fabs(frac) < eps) {
+    if (ozz::fabs(frac) < eps) {
       // Exact integer case: handle 0 separately.
-      if (std::fabs(_ratio) < eps) {
+      if (ozz::fabs(_ratio) < eps) {
         // _ratio == 0 -> start of the first loop
         frac = 0.0f;
         // loopsf stays 0
@@ -140,7 +144,7 @@ bool PlaybackController::OnGui(const animation::Animation& _animation,
   // Uses a local copy of time_ so that set_time is used to actually apply
   // changes. Otherwise previous time would be incorrect.
   float ratio = time_ratio();
-  std::snprintf(label, sizeof(label), "Animation time: %.2f",
+  snprintf(label, sizeof(label), "Animation time: %.2f",
                 ratio * _animation.duration());
   if (_im_gui->DoSlider(label, 0.f, 1.f, &ratio, 1.f,
                         _enabled && _allow_set_time)) {
@@ -149,7 +153,7 @@ bool PlaybackController::OnGui(const animation::Animation& _animation,
     play_ = false;
     time_changed = true;
   }
-  std::snprintf(label, sizeof(label), "Playback speed: %.2f", playback_speed_);
+  snprintf(label, sizeof(label), "Playback speed: %.2f", playback_speed_);
   _im_gui->DoSlider(label, -3.f, 3.f, &playback_speed_, 1.f, _enabled);
 
   // Allow to reset speed if it is not the default value.
@@ -245,7 +249,7 @@ math::Box ComputePostureBounds(ozz::span<const ozz::math::Float4x4> _models,
 
   // Loops through matrices and stores min/max.
   math::SimdFloat4 min =
-      math::simd_float4::Load1(std::numeric_limits<float>::max());
+      math::simd_float4::Load1(ozz::numeric_limits<float>::max());
   math::SimdFloat4 max = -min;
 
   for (const auto& current : _models) {
@@ -264,7 +268,7 @@ math::Box ComputePostureBounds(ozz::span<const ozz::math::Float4x4> _models,
 void MultiplySoATransformQuaternion(
     int _index, const ozz::math::SimdQuaternion& _quat,
     const ozz::span<ozz::math::SoaTransform>& _transforms) {
-  assert(_index >= 0 && static_cast<size_t>(_index) < _transforms.size() * 4 &&
+  OZZ_ASSERT(_index >= 0 && static_cast<size_t>(_index) < _transforms.size() * 4 &&
          "joint index out of bound.");
 
   // Convert soa to aos in order to perform quaternion multiplication, and gets
@@ -280,19 +284,19 @@ void MultiplySoATransformQuaternion(
 }
 
 bool LoadSkeleton(const char* _filename, ozz::animation::Skeleton* _skeleton) {
-  assert(_filename && _skeleton);
+  OZZ_ASSERT(_filename && _skeleton);
   ozz::log::Out() << "Loading skeleton archive " << _filename << "."
-                  << std::endl;
+                  << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open skeleton file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
   if (!archive.TestTag<ozz::animation::Skeleton>()) {
     ozz::log::Err() << "Failed to load skeleton instance from file "
-                    << _filename << "." << std::endl;
+                    << _filename << "." << ozz::log::endl;
     return false;
   }
 
@@ -306,19 +310,19 @@ bool LoadSkeleton(const char* _filename, ozz::animation::Skeleton* _skeleton) {
 
 bool LoadAnimation(const char* _filename,
                    ozz::animation::Animation* _animation) {
-  assert(_filename && _animation);
+  OZZ_ASSERT(_filename && _animation);
   ozz::log::Out() << "Loading animation archive: " << _filename << "."
-                  << std::endl;
+                  << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open animation file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
   if (!archive.TestTag<ozz::animation::Animation>()) {
     ozz::log::Err() << "Failed to load animation instance from file "
-                    << _filename << "." << std::endl;
+                    << _filename << "." << ozz::log::endl;
     return false;
   }
 
@@ -333,19 +337,19 @@ bool LoadAnimation(const char* _filename,
 
 bool LoadRawAnimation(const char* _filename,
                       ozz::animation::offline::RawAnimation* _animation) {
-  assert(_filename && _animation);
+  OZZ_ASSERT(_filename && _animation);
   ozz::log::Out() << "Loading raw animation archive: " << _filename << "."
-                  << std::endl;
+                  << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open raw animation file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
   if (!archive.TestTag<ozz::animation::offline::RawAnimation>()) {
     ozz::log::Err() << "Failed to load raw animation instance from file "
-                    << _filename << "." << std::endl;
+                    << _filename << "." << ozz::log::endl;
     return false;
   }
 
@@ -361,18 +365,18 @@ bool LoadRawAnimation(const char* _filename,
 namespace {
 template <typename _Track>
 bool LoadTrackImpl(const char* _filename, _Track* _track) {
-  assert(_filename && _track);
-  ozz::log::Out() << "Loading track archive: " << _filename << "." << std::endl;
+  OZZ_ASSERT(_filename && _track);
+  ozz::log::Out() << "Loading track archive: " << _filename << "." << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open track file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
   if (!archive.TestTag<_Track>()) {
     ozz::log::Err() << "Failed to load float track instance from file "
-                    << _filename << "." << std::endl;
+                    << _filename << "." << ozz::log::endl;
     return false;
   }
 
@@ -403,18 +407,18 @@ bool LoadTrack(const char* _filename, ozz::animation::QuaternionTrack* _track) {
 }
 
 bool LoadMesh(const char* _filename, ozz::sample::Mesh* _mesh) {
-  assert(_filename && _mesh);
-  ozz::log::Out() << "Loading mesh archive: " << _filename << "." << std::endl;
+  OZZ_ASSERT(_filename && _mesh);
+  ozz::log::Out() << "Loading mesh archive: " << _filename << "." << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open mesh file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
   if (!archive.TestTag<ozz::sample::Mesh>()) {
     ozz::log::Err() << "Failed to load mesh instance from file " << _filename
-                    << "." << std::endl;
+                    << "." << ozz::log::endl;
     return false;
   }
 
@@ -429,13 +433,13 @@ bool LoadMesh(const char* _filename, ozz::sample::Mesh* _mesh) {
 
 bool LoadMeshes(const char* _filename,
                 ozz::vector<ozz::sample::Mesh>* _meshes) {
-  assert(_filename && _meshes);
+  OZZ_ASSERT(_filename && _meshes);
   ozz::log::Out() << "Loading meshes archive: " << _filename << "."
-                  << std::endl;
+                  << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open mesh file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
@@ -505,7 +509,7 @@ bool RayIntersectsMesh(const ozz::math::Float3& _ray_origin,
                        const ozz::sample::Mesh& _mesh,
                        ozz::math::Float3* _intersect,
                        ozz::math::Float3* _normal) {
-  assert(_mesh.parts.size() == 1 && !_mesh.skinned());
+  OZZ_ASSERT(_mesh.parts.size() == 1 && !_mesh.skinned());
 
   bool intersected = false;
   ozz::math::Float3 intersect, normal;
@@ -577,11 +581,12 @@ bool RayIntersectsMeshes(const ozz::math::Float3& _ray_origin,
 }
 
 ProfileFctLog::ProfileFctLog(const char* _name)
-    : name_{_name}, begin_{clock::now()} {}
+    : name_{_name}, begin_{Timer::GetTicks()} {}
 
 ProfileFctLog::~ProfileFctLog() {
-  std::chrono::duration<float, std::milli> duration = clock::now() - begin_;
-  ozz::log::Out() << name_ << ": " << duration.count() << "ms" << std::endl;
+  const float duration =
+      static_cast<float>(Timer::ToMS(Timer::Diff(Timer::GetTicks(), begin_)));
+  ozz::log::Out() << name_ << ": " << duration << "ms" << ozz::log::endl;
 }
 
 }  // namespace sample

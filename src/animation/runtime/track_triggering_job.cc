@@ -27,8 +27,7 @@
 
 #include "ozz/animation/runtime/track_triggering_job.h"
 
-#include <algorithm>
-#include <cassert>
+#include "ozz/base/algorithm.h"
 
 #include "ozz/animation/runtime/track.h"
 
@@ -86,7 +85,7 @@ inline bool DetectEdge(ptrdiff_t _i0, ptrdiff_t _i1, bool _forward,
     if (step) {
       _edge->ratio = ratios[_i1];
     } else {
-      assert(vk0 != vk1);  // Won't divide by 0
+      OZZ_ASSERT(vk0 != vk1);  // Won't divide by 0
 
       if (_i1 == 0) {
         _edge->ratio = 0.f;
@@ -125,7 +124,7 @@ TrackTriggeringJob::Iterator::Iterator(const TrackTriggeringJob* _job)
 }
 
 const TrackTriggeringJob::Iterator& TrackTriggeringJob::Iterator::operator++() {
-  assert(*this != job_->end() && "Can't increment end iterator.");
+  OZZ_ASSERT(*this != job_->end() && "Can't increment end iterator.");
 
   const span<const float>& ratios = job_->track->ratios();
   const ptrdiff_t num_keys = ratios.size();

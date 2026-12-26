@@ -29,11 +29,11 @@
 
 #include "shader.h"
 
-#include <cassert>
-#include <cstdio>
+#include <stdio.h>
 
 #include "ozz/base/log.h"
 #include "ozz/base/maths/simd_math.h"
+#include "ozz/base/memory/unique_ptr.h"
 
 namespace ozz {
 namespace sample {
@@ -88,7 +88,7 @@ GLuint CompileShader(GLenum _type, int _count, const char** _src) {
         memory::default_allocator()->Allocate(infolog_length, alignof(char)));
     int chars_written = 0;
     glGetShaderInfoLog(shader, infolog_length, &chars_written, info_log);
-    log::Err() << info_log << std::endl;
+    log::Err() << info_log << ozz::log::endl;
     memory::default_allocator()->Deallocate(info_log);
   }
 
@@ -140,7 +140,7 @@ bool Shader::BuildFromSource(int _vertex_count, const char** _vertex,
         memory::default_allocator()->Allocate(infolog_length, alignof(char)));
     int chars_written = 0;
     glGetProgramInfoLog(program_, infolog_length, &chars_written, info_log);
-    log::Err() << info_log << std::endl;
+    log::Err() << info_log << ozz::log::endl;
     memory::default_allocator()->Deallocate(info_log);
   }
 

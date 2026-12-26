@@ -25,7 +25,7 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <algorithm>
+#include "ozz/base/algorithm.h"
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -43,6 +43,7 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -131,7 +132,7 @@ class SkinningSampleApplication : public ozz::sample::Application {
     if (skeleton_.num_joints() != animation_.num_tracks()) {
       ozz::log::Err() << "The provided animation doesn't match skeleton "
                          "(joint count mismatch)."
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -169,7 +170,7 @@ class SkinningSampleApplication : public ozz::sample::Application {
       if (num_joints < mesh.highest_joint_index()) {
         ozz::log::Err() << "The provided mesh doesn't match skeleton "
                            "(joint count mismatch)."
-                        << std::endl;
+                        << ozz::log::endl;
         return false;
       }
     }
@@ -184,7 +185,7 @@ class SkinningSampleApplication : public ozz::sample::Application {
       ozz::sample::ImGui::OpenClose oc(_im_gui, "Model statisitics", &open);
       if (open) {
         char label[255];
-        std::snprintf(label, sizeof(label), "%d animated joints",
+        snprintf(label, sizeof(label), "%d animated joints",
                       skeleton_.num_joints());
         _im_gui->DoLabel(label);
 
@@ -192,14 +193,14 @@ class SkinningSampleApplication : public ozz::sample::Application {
         for (const auto& mesh : meshes_) {
           influences = ozz::math::Max(influences, mesh.max_influences_count());
         }
-        std::snprintf(label, sizeof(label), "%d influences (max)", influences);
+        snprintf(label, sizeof(label), "%d influences (max)", influences);
         _im_gui->DoLabel(label);
 
         int vertices = 0;
         for (const auto& mesh : meshes_) {
           vertices += mesh.vertex_count();
         }
-        std::snprintf(label, sizeof(label), "%.1fK vertices",
+        snprintf(label, sizeof(label), "%.1fK vertices",
                       vertices / 1000.f);
         _im_gui->DoLabel(label);
 
@@ -207,7 +208,7 @@ class SkinningSampleApplication : public ozz::sample::Application {
         for (const auto& mesh : meshes_) {
           indices += mesh.triangle_index_count();
         }
-        std::snprintf(label, sizeof(label), "%.1fK triangles",
+        snprintf(label, sizeof(label), "%.1fK triangles",
                       indices / 3000.f);
         _im_gui->DoLabel(label);
       }

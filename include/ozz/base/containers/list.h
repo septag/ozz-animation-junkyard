@@ -25,27 +25,13 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #ifndef OZZ_OZZ_BASE_CONTAINERS_LIST_H_
 #define OZZ_OZZ_BASE_CONTAINERS_LIST_H_
 
-#ifdef _MSC_VER
-#pragma warning(push)
-// Removes constant conditional expression warning.
-#pragma warning(disable : 4127)
-#endif  // _MSC_VER
+// [junkyard] ozz::list was a redirection of a std container. It is not used by
+// ozz libraries, so it is not implemented in the STL-free (Junkyard) build.
+// Use ozz::vector, ozz::map, ozz::set or Junkyard Core containers instead.
+#error "ozz/base/containers/list.h is not supported in the Junkyard (STL-free) build."
 
-#include <list>
-
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif  // _MSC_VER
-
-#include "ozz/base/containers/std_allocator.h"
-
-namespace ozz {
-// Redirects std::list to ozz::list in order to replace std default allocator by
-// ozz::StdAllocator.
-template <class _Ty, class _Allocator = ozz::StdAllocator<_Ty>>
-using list = std::list<_Ty, _Allocator>;
-}  // namespace ozz
 #endif  // OZZ_OZZ_BASE_CONTAINERS_LIST_H_

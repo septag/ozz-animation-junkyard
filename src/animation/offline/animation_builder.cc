@@ -27,12 +27,10 @@
 
 #include "ozz/animation/offline/animation_builder.h"
 
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstring>
-#include <limits>
-#include <numeric>
+#include "ozz/base/algorithm.h"
+#include <stddef.h>
+#include <string.h>
+#include "ozz/base/utility.h"
 
 #include "ozz/animation/offline/raw_animation.h"
 #include "ozz/animation/offline/raw_animation_utils.h"
@@ -46,6 +44,7 @@
 // Internal include file
 #define OZZ_INCLUDE_PRIVATE_HEADER  // Allows to include private headers.
 #include "animation/runtime/animation_keyframe.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace animation {
@@ -94,7 +93,7 @@ void CopyRaw(const _SrcTrack& _src, uint16_t _track, float _duration,
     PushBackIdentityKey<SrcKey, _DestTrack>(_track, _duration, _dest);
   } else if (_src.size() == 1) {  // Adds 1 new key.
     const SrcKey& raw_key = _src.front();
-    assert(raw_key.time >= 0 && raw_key.time <= _duration);
+    OZZ_ASSERT(raw_key.time >= 0 && raw_key.time <= _duration);
     const DestKey first = {_track, -1.f, {0.f, raw_key.value}};
     _dest->push_back(first);
     const DestKey last = {_track, 0.f, {_duration, raw_key.value}};
@@ -108,7 +107,7 @@ void CopyRaw(const _SrcTrack& _src, uint16_t _track, float _duration,
     }
     for (size_t k = 0; k < _src.size(); ++k) {  // Copies all keys.
       const SrcKey& raw_key = _src[k];
-      assert(raw_key.time >= 0 && raw_key.time <= _duration);
+      OZZ_ASSERT(raw_key.time >= 0 && raw_key.time <= _duration);
       const DestKey key = {_track, prev_time, {raw_key.time, raw_key.value}};
       _dest->push_back(key);
       prev_time = raw_key.time;
@@ -118,7 +117,7 @@ void CopyRaw(const _SrcTrack& _src, uint16_t _track, float _duration,
       _dest->push_back(last);
     }
   }
-  assert(_dest->front().key.time == 0.f &&
+  OZZ_ASSERT(_dest->front().key.time == 0.f &&
          _dest->back().key.time - _duration == 0.f);
 }
 
@@ -126,16 +125,16 @@ template <typename _SortingKey, class _Lerp, class _Compare>
 void Sort(ozz::vector<_SortingKey>& _src, size_t _num_tracks,
           const _Lerp& _lerp, const _Compare& _comp) {
   // Sorts whole vector
-  std::sort(_src.begin(), _src.end(), _comp);
+  ozz::sort(_src.begin(), _src.end(), _comp);
 
   // Will store last 2 keys (last and penultimate) for a track.
-  ozz::vector<std::pair<int, int>> previouses(_num_tracks);
+  ozz::vector<ozz::pair<int, int>> previouses(_num_tracks);
   for (bool loop = true; loop;) {
     loop = false;  // Will be set to true again if vector was changed.
 
     // Reset all previouses to default.
-    const std::pair<int, int> default_previous{-1, -1};
-    std::fill(previouses.begin(), previouses.end(), default_previous);
+    const ozz::pair<int, int> default_previous{-1, -1};
+    ozz::fill(previouses.begin(), previouses.end(), default_previous);
 
     // Loop through all keys.
     for (size_t i = 0; i < _src.size(); ++i) {
@@ -147,7 +146,7 @@ void Sort(ozz::vector<_SortingKey>& _src, size_t _num_tracks,
       // kMaxPreviousOffset)
       if (previous.first != -1 &&
           i - previous.first > ozz::animation::internal::kMaxPreviousOffset) {
-        assert(previous.second != -1 &&
+        OZZ_ASSERT(previous.second != -1 &&
                "Not possible not to have a valid penultimate key.");
         // Copy as originals are going to be (re)moved.
         _SortingKey last = _src[previous.first];
@@ -172,7 +171,7 @@ void Sort(ozz::vector<_SortingKey>& _src, size_t _num_tracks,
 
         // Re-sorts vector in place. Last 2 keys where added. Nothing has
         // changed before previous.second.
-        std::inplace_merge(_src.begin() + previous.second, _src.end() - 2,
+        ozz::inplace_merge(_src.begin() + previous.second, _src.end() - 2,
                            _src.end(), _comp);
 
         // Restart as things have changed behind insertion point and previouses
@@ -190,7 +189,7 @@ void Sort(ozz::vector<_SortingKey>& _src, size_t _num_tracks,
 
 void CopyTimePoints(const span<const float>& _times, float _inv_duration,
                     const span<float>& _ratios) {
-  assert(_times.size() == _ratios.size());
+  OZZ_ASSERT(_times.size() == _ratios.size());
   for (size_t i = 0; i < _times.size(); ++i) {
     _ratios[i] = _times[i] * _inv_duration;
   }
@@ -198,10 +197,10 @@ void CopyTimePoints(const span<const float>& _times, float _inv_duration,
 
 uint16_t TimePointToIndex(const span<const float>& _timepoints, float _time) {
   const float* found =
-      std::lower_bound(_timepoints.begin(), _timepoints.end(), _time);
-  assert(found != _timepoints.end() && *found == _time);
+      ozz::lower_bound(_timepoints.begin(), _timepoints.end(), _time);
+  OZZ_ASSERT(found != _timepoints.end() && *found == _time);
   const ptrdiff_t distance = found - _timepoints.begin();
-  assert(distance >= 0 && distance < std::numeric_limits<uint16_t>::max());
+  OZZ_ASSERT(distance >= 0 && distance < ozz::numeric_limits<uint16_t>::max());
   return static_cast<uint16_t>(distance);
 }
 
@@ -217,8 +216,8 @@ void Compress(const span<const float>& _timepoints,
 
     // Ratio
     const uint16_t ratio = TimePointToIndex(_timepoints, src.key.time);
-    if (_timepoints.size() <= std::numeric_limits<uint8_t>::max()) {
-      assert(ratio <= std::numeric_limits<uint8_t>::max());
+    if (_timepoints.size() <= ozz::numeric_limits<uint8_t>::max()) {
+      OZZ_ASSERT(ratio <= ozz::numeric_limits<uint8_t>::max());
       reinterpret_span<uint8_t>(_base.ratios)[i] = static_cast<uint8_t>(ratio);
     } else {
       reinterpret_span<uint16_t>(_base.ratios)[i] = ratio;
@@ -227,7 +226,7 @@ void Compress(const span<const float>& _timepoints,
     // Previous
     const ptrdiff_t diff =
         previouses[src.track] ? &dest_key - previouses[src.track] : 0;
-    assert(diff < ozz::animation::internal::kMaxPreviousOffset);
+    OZZ_ASSERT(diff < ozz::animation::internal::kMaxPreviousOffset);
     _base.previouses[i] = static_cast<uint16_t>(diff);
 
     // Value
@@ -247,7 +246,7 @@ void CompressFloat3(const ozz::math::Float3& _src,
 
 // Compares float absolute values.
 bool LessAbs(float _left, float _right) {
-  return std::abs(_left) < std::abs(_right);
+  return ozz::abs(_left) < ozz::abs(_right);
 }
 
 // Compresses quaternion to ozz::animation::RotationKey format.
@@ -261,8 +260,8 @@ void CompressQuaternion(const ozz::math::Quaternion& _src,
                         ozz::animation::internal::QuaternionKey* _dest) {
   // Finds the largest quaternion component.
   const float quat[4] = {_src.x, _src.y, _src.z, _src.w};
-  const ptrdiff_t largest = std::max_element(quat, quat + 4, LessAbs) - quat;
-  assert(largest <= 3);
+  const ptrdiff_t largest = ozz::max_element(quat, quat + 4, LessAbs) - quat;
+  OZZ_ASSERT(largest <= 3);
 
   // Quantize the 3 smallest components on x bits signed integers.
   const float kScale = internal::QuaternionKey::kfScale / math::kSqrt2;
@@ -285,7 +284,7 @@ void CompressQuaternion(const ozz::math::Quaternion& _src,
 // are still sorted per-track at that point, which allows this algorithm to
 // process all consecutive keys.
 void FixupQuaternions(ozz::vector<SortingQuaternionKey>* _src) {
-  size_t track = std::numeric_limits<size_t>::max();
+  size_t track = ozz::numeric_limits<size_t>::max();
   const math::Quaternion identity = math::Quaternion::identity();
   for (size_t i = 0; i < _src->size(); ++i) {
     SortingQuaternionKey& src = _src->at(i);
@@ -326,8 +325,8 @@ ozz::vector<float> BuildTimePoints(
     timepoints.push_back(_key.key.time);
   }
 
-  std::sort(timepoints.begin(), timepoints.end());
-  timepoints.erase(std::unique(timepoints.begin(), timepoints.end()),
+  ozz::sort(timepoints.begin(), timepoints.end());
+  timepoints.erase(ozz::unique(timepoints.begin(), timepoints.end()),
                    timepoints.end());
 
   return timepoints;
@@ -357,7 +356,7 @@ BuilderIFrame BuildIFrame(const ozz::span<_SortingKey>& _src, float _time,
     entries[_src[i].track] = static_cast<uint32_t>(i);
     iframe.last = i;
   }
-  assert(iframe.last >= _num_soa_tracks * 2 - 1);
+  OZZ_ASSERT(iframe.last >= _num_soa_tracks * 2 - 1);
 
   // Compress buffer.
   // Entries is a multiple of 4 (number os soa tracks).
@@ -420,11 +419,11 @@ BuilderIFrames BuildIFrames(const ozz::span<_SortingKey>& _src,
 }
 
 void CopyIFrames(const BuilderIFrames& _src, Animation::KeyframesCtrl& _dest) {
-  assert(_dest.iframe_entries.size() == _src.entries.size());
-  std::copy(_src.entries.begin(), _src.entries.end(),
+  OZZ_ASSERT(_dest.iframe_entries.size() == _src.entries.size());
+  ozz::copy(_src.entries.begin(), _src.entries.end(),
             _dest.iframe_entries.begin());
-  assert(_dest.iframe_desc.size() == _src.desc.size());
-  std::copy(_src.desc.begin(), _src.desc.end(), _dest.iframe_desc.begin());
+  OZZ_ASSERT(_dest.iframe_desc.size() == _src.desc.size());
+  ozz::copy(_src.desc.begin(), _src.desc.end(), _dest.iframe_desc.begin());
   _dest.iframe_interval = _src.interval;
 }
 }  // namespace
@@ -449,7 +448,7 @@ unique_ptr<Animation> AnimationBuilder::operator()(
   // A _duration == 0 would create some division by 0 during sampling.
   // Also we need at least to keys with different times, which cannot be done
   // if duration is 0.
-  assert(duration > 0.f);  // This case is handled by Validate().
+  OZZ_ASSERT(duration > 0.f);  // This case is handled by Validate().
   const float inv_duration = 1.f / _input.duration;
   animation->duration_ = duration;
 
@@ -514,14 +513,14 @@ unique_ptr<Animation> AnimationBuilder::operator()(
       BuildTimePoints(sorting_translations, sorting_rotations, sorting_scales);
 
   // Maximum time points reached.
-  if (time_points.size() > std::numeric_limits<uint16_t>::max()) {
+  if (time_points.size() > ozz::numeric_limits<uint16_t>::max()) {
     return nullptr;
   }
 
   // Maximum number of keys reached.
-  if (sorting_translations.size() > std::numeric_limits<uint32_t>::max() &&
-      sorting_rotations.size() > std::numeric_limits<uint32_t>::max() &&
-      sorting_scales.size() > std::numeric_limits<uint32_t>::max()) {
+  if (sorting_translations.size() > ozz::numeric_limits<uint32_t>::max() &&
+      sorting_rotations.size() > ozz::numeric_limits<uint32_t>::max() &&
+      sorting_scales.size() > ozz::numeric_limits<uint32_t>::max()) {
     return nullptr;
   }
 

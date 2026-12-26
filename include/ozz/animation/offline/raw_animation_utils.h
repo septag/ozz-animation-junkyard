@@ -34,6 +34,7 @@
 #include "ozz/base/maths/simd_math.h"
 #include "ozz/base/maths/transform.h"
 #include "ozz/base/span.h"
+#include "ozz/base/utility.h"
 
 namespace ozz {
 namespace animation {
@@ -79,17 +80,17 @@ OZZ_ANIMOFFLINE_DLL bool SampleAnimation(
 // Returns true if valid, and pairs of keyframes as time and transformation
 // matrix.
 OZZ_ANIMOFFLINE_DLL
-std::pair<bool, ozz::vector<std::pair<float, math::Float4x4>>>
+ozz::pair<bool, ozz::vector<ozz::pair<float, math::Float4x4>>>
 SampleTrackModelSpace(const RawAnimation& _animation,
                       const ozz::animation::Skeleton& _skeleton, int _joint);
 
 // Get the union of all keyframe times from a valid RawAnimation.
-OZZ_ANIMOFFLINE_DLL std::pair<bool, ozz::vector<float>> ExtractTimePoints(
+OZZ_ANIMOFFLINE_DLL ozz::pair<bool, ozz::vector<float>> ExtractTimePoints(
     const RawAnimation& _animation);
 
 // Get the union of all keyframe times of specific joints from a valid
 // RawAnimation.
-OZZ_ANIMOFFLINE_DLL std::pair<bool, ozz::vector<float>> ExtractTimePoints(
+OZZ_ANIMOFFLINE_DLL ozz::pair<bool, ozz::vector<float>> ExtractTimePoints(
     const RawAnimation& _animation, const ozz::span<const int16_t>& _joints);
 
 // Implement fixed rate keyframe time iteration. This utility purpose is to
@@ -102,7 +103,7 @@ class OZZ_ANIMOFFLINE_DLL FixedRateSamplingTime {
   FixedRateSamplingTime(float _duration, float _frequency);
 
   float time(size_t _key) const {
-    assert(_key < num_keys_);
+    OZZ_ASSERT(_key < num_keys_);
     return ozz::math::Min(_key * period_, duration_);
   }
 

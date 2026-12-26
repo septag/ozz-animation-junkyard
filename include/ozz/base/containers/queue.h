@@ -25,23 +25,13 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #ifndef OZZ_OZZ_BASE_CONTAINERS_QUEUE_H_
 #define OZZ_OZZ_BASE_CONTAINERS_QUEUE_H_
 
-#include <queue>
+// [junkyard] ozz::queue was a redirection of a std container. It is not used by
+// ozz libraries, so it is not implemented in the STL-free (Junkyard) build.
+// Use ozz::vector, ozz::map, ozz::set or Junkyard Core containers instead.
+#error "ozz/base/containers/queue.h is not supported in the Junkyard (STL-free) build."
 
-#include "deque.h"
-
-namespace ozz {
-// Redirects std::queue to ozz::queue in order to replace std default allocator
-// by ozz::StdAllocator.
-template <class _Ty, class _Container = deque<_Ty>>
-using queue = std::queue<_Ty, _Container>;
-
-// Redirects std::priority_queue to ozz::priority_queue in order to replace std
-// default allocator by ozz::StdAllocator.
-template <class _Ty, class _Container = deque<_Ty>,
-          class _Pred = std::less<typename _Container::value_type>>
-using priority_queue = std::priority_queue<_Ty, _Container, _Pred>;
-}  // namespace ozz
 #endif  // OZZ_OZZ_BASE_CONTAINERS_QUEUE_H_

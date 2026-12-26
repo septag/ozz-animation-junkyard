@@ -41,6 +41,7 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -225,17 +226,17 @@ class BlendSampleApplication : public ozz::sample::Application {
         }
 
         char label[64];
-        std::snprintf(label, sizeof(label), "Blend ratio: %.2f", blend_ratio_);
+        snprintf(label, sizeof(label), "Blend ratio: %.2f", blend_ratio_);
         _im_gui->DoSlider(label, 0.f, 1.f, &blend_ratio_, 1.f, !manual_);
 
         for (size_t i = 0; i < kNumLayers; ++i) {
           Sampler& sampler = samplers_[i];
-          std::snprintf(label, sizeof(label), "Weight %d: %.2f",
+          snprintf(label, sizeof(label), "Weight %d: %.2f",
                         static_cast<int>(i), sampler.weight);
           _im_gui->DoSlider(label, 0.f, 1.f, &sampler.weight, 1.f, manual_);
         }
 
-        std::snprintf(label, sizeof(label), "Threshold: %.2f", threshold_);
+        snprintf(label, sizeof(label), "Threshold: %.2f", threshold_);
         _im_gui->DoSlider(label, .01f, 1.f, &threshold_);
       }
     }

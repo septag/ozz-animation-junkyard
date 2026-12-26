@@ -68,7 +68,7 @@ bool ValidateJointNamesUniquenessRecurse(
     if (!_names->insert(name).second) {
       ozz::log::Err()
           << "Skeleton contains at least one non-unique joint name \"" << name
-          << "\", which is not supported." << std::endl;
+          << "\", which is not supported." << ozz::log::endl;
       return false;
     }
     if (!ValidateJointNamesUniquenessRecurse(_joints[i].children, _names)) {
@@ -85,11 +85,16 @@ bool ValidateJointNamesUniqueness(const RawSkeleton& _skeleton) {
 
 void LogHierarchy(const RawSkeleton::Joint::Children& _children,
                   int _depth = 0) {
-  const std::streamsize pres = ozz::log::LogV().stream().precision();
+  // [junkyard] ozz::log has no std::setw/setfill/setprecision. A single logger
+  // is used so that depth dots and joint are on the same line.
   for (size_t i = 0; i < _children.size(); ++i) {
     const RawSkeleton::Joint& joint = _children[i];
-    ozz::log::LogV() << std::setw(_depth) << std::setfill('.') << "";
-    ozz::log::LogV() << joint.name.c_str() << std::setprecision(4)
+    ozz::log::LogV log;
+    ozz::log::FloatPrecision precision_scope(log, 4);
+    for (int d = 0; d < _depth; ++d) {
+      log << '.';
+    }
+    log << joint.name.c_str()
                      << " t: " << joint.transform.translation.x << ", "
                      << joint.transform.translation.y << ", "
                      << joint.transform.translation.z
@@ -99,12 +104,11 @@ void LogHierarchy(const RawSkeleton::Joint::Children& _children,
                      << joint.transform.rotation.w
                      << " s: " << joint.transform.scale.x << ", "
                      << joint.transform.scale.y << ", "
-                     << joint.transform.scale.z << std::endl;
+                     << joint.transform.scale.z << ozz::log::endl;
 
     // Recurse
     LogHierarchy(joint.children, _depth + 1);
   }
-  ozz::log::LogV() << std::setprecision(static_cast<int>(pres));
 }
 }  // namespace
 
@@ -116,7 +120,7 @@ bool ImportSkeleton(const Json::Value& _config, OzzImporter* _importer,
   // First check that we're actually expecting to import a skeleton.
   if (!import_config["enable"].asBool()) {
     ozz::log::Log() << "Skeleton build disabled, import will be skipped."
-                    << std::endl;
+                    << ozz::log::endl;
     return true;
   }
 
@@ -133,7 +137,7 @@ bool ImportSkeleton(const Json::Value& _config, OzzImporter* _importer,
 
   RawSkeleton raw_skeleton;
   if (!_importer->Import(&raw_skeleton, types)) {
-    ozz::log::Err() << "Failed to import skeleton." << std::endl;
+    ozz::log::Err() << "Failed to import skeleton." << ozz::log::endl;
     return false;
   }
 
@@ -153,11 +157,11 @@ bool ImportSkeleton(const Json::Value& _config, OzzImporter* _importer,
   unique_ptr<Skeleton> skeleton;
   if (!import_config["raw"].asBool()) {
     // Builds runtime skeleton.
-    ozz::log::Log() << "Builds runtime skeleton." << std::endl;
+    ozz::log::Log() << "Builds runtime skeleton." << ozz::log::endl;
     SkeletonBuilder builder;
     skeleton = builder(raw_skeleton);
     if (!skeleton) {
-      ozz::log::Err() << "Failed to build runtime skeleton." << std::endl;
+      ozz::log::Err() << "Failed to build runtime skeleton." << ozz::log::endl;
       return false;
     }
   }
@@ -168,11 +172,11 @@ bool ImportSkeleton(const Json::Value& _config, OzzImporter* _importer,
   // file on the disk.
   {
     const char* filename = skeleton_config["filename"].asCString();
-    ozz::log::Log() << "Opens output file: " << filename << std::endl;
+    ozz::log::Log() << "Opens output file: " << filename << ozz::log::endl;
     ozz::io::File file(filename, "wb");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open output file: \"" << filename << "\"."
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -181,14 +185,14 @@ bool ImportSkeleton(const Json::Value& _config, OzzImporter* _importer,
 
     // Fills output archive with the skeleton.
     if (import_config["raw"].asBool()) {
-      ozz::log::Log() << "Outputs RawSkeleton to binary archive." << std::endl;
+      ozz::log::Log() << "Outputs RawSkeleton to binary archive." << ozz::log::endl;
       archive << raw_skeleton;
     } else {
-      ozz::log::Log() << "Outputs Skeleton to binary archive." << std::endl;
+      ozz::log::Log() << "Outputs Skeleton to binary archive." << ozz::log::endl;
       archive << *skeleton;
     }
     ozz::log::Log() << "Skeleton binary archive successfully outputted."
-                    << std::endl;
+                    << ozz::log::endl;
   }
 
   return true;

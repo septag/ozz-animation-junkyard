@@ -46,7 +46,7 @@ bool Fbx2OzzImporter::Load(const char* _filename) {
 
   if (!scene_loader_->scene()) {
     ozz::log::Err() << "Failed to import file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     ozz::Delete(scene_loader_);
     scene_loader_ = nullptr;
     return false;

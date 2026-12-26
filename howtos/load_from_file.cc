@@ -36,7 +36,7 @@
 // Uses the skeleton as an example of object to read.
 #include "ozz/animation/runtime/skeleton.h"
 
-#include <cstdlib>
+#include <stdlib.h>
 
 // Code for ozz-animation HowTo: "How to load an object from a file?"
 int main(int argc, char const* argv[]) {
@@ -46,7 +46,7 @@ int main(int argc, char const* argv[]) {
   // First check that an argument was provided. We expect it to be a valid
   // filename.
   if (argc != 2) {
-    ozz::log::Err() << "Invalid arguments." << std::endl;
+    ozz::log::Err() << "Invalid arguments." << ozz::log::endl;
     return EXIT_FAILURE;
   }
   // Stores filename.
@@ -66,7 +66,7 @@ int main(int argc, char const* argv[]) {
 
     // Checks file status, which can be closed if filename is invalid.
     if (!file.opened()) {
-      ozz::log::Err() << "Cannot open file " << filename << "." << std::endl;
+      ozz::log::Err() << "Cannot open file " << filename << "." << ozz::log::endl;
       return EXIT_FAILURE;
     }
 
@@ -93,7 +93,7 @@ int main(int argc, char const* argv[]) {
     // ones (math objects, native types...).
     if (!archive.TestTag<ozz::animation::Skeleton>()) {
       ozz::log::Err() << "Archive doesn't contain the expected object type."
-                      << std::endl;
+                      << ozz::log::endl;
       return EXIT_FAILURE;
     }
 

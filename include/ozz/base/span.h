@@ -54,7 +54,7 @@ struct span {
   // Constructs a range from its extreme values.
   span(_Ty* _begin, _Ty* _end)
       : data_(_begin), size_(static_cast<size_t>(_end - _begin)) {
-    assert(_begin <= _end && "Invalid range.");
+    OZZ_ASSERT(_begin <= _end && "Invalid range.");
   }
 
   // Construct a range from a pointer to a buffer and its size, ie its number of
@@ -91,25 +91,25 @@ struct span {
   // Subspan
 
   span<element_type> first(index_type _count) const {
-    assert(_count <= size_ && "Count out of range");
+    OZZ_ASSERT(_count <= size_ && "Count out of range");
     return {data(), _count};
   }
 
   span<element_type> last(index_type _count) const {
-    assert(_count <= size_ && "Count out of range");
+    OZZ_ASSERT(_count <= size_ && "Count out of range");
     return {data() + size_ - _count, _count};
   }
 
   span<element_type> subspan(index_type _offset, index_type _count) const {
-    assert(_offset <= size_ && "Offset out of range");
-    assert(_count <= size_ && "Count out of range");
-    assert(_offset <= size_ - _count && "Offset + count out of range");
+    OZZ_ASSERT(_offset <= size_ && "Offset out of range");
+    OZZ_ASSERT(_count <= size_ && "Count out of range");
+    OZZ_ASSERT(_offset <= size_ - _count && "Offset + count out of range");
     return {data_ + _offset, _count};
   }
 
   // Returns a const reference to element _i of range [begin,end[.
   _Ty& operator[](size_t _i) const {
-    assert(_i < size_ && "Index out of range.");
+    OZZ_ASSERT(_i < size_ && "Index out of range.");
     return data_[_i];
   }
 
@@ -131,11 +131,11 @@ struct span {
 
   // Front and back accessors
   reference front() const {
-    assert(size_ > 0 && "Empty span.");
+    OZZ_ASSERT(size_ > 0 && "Empty span.");
     return *data_;
   }
   reference back() const {
-    assert(size_ > 0 && "Empty span.");
+    OZZ_ASSERT(size_ > 0 && "Empty span.");
     return *(data_ + size_ - 1);
   }
 
@@ -183,7 +183,7 @@ inline span<byte> as_writable_bytes(const span<_Ty>& _span) {
 // reflect remain size.
 template <typename _Ty>
 inline span<_Ty> fill_span(span<byte>& _src, size_t _count) {
-  assert(ozz::IsAligned(_src.data(), alignof(_Ty)) && "Invalid alignment.");
+  OZZ_ASSERT(ozz::IsAligned(_src.data(), alignof(_Ty)) && "Invalid alignment.");
   if (!_count) {
     return {};
   }
@@ -197,8 +197,8 @@ inline span<_Ty> fill_span(span<byte>& _src, size_t _count) {
 // reflect remain size.
 template <typename _Ret, typename _Ty>
 inline span<_Ret> reinterpret_span(const span<_Ty>& _src) {
-  assert(ozz::IsAligned(_src.data(), alignof(_Ret)) && "Invalid alignment.");
-  assert((_src.size_bytes() % sizeof(_Ret)) == 0 && "Invalid size.");
+  OZZ_ASSERT(ozz::IsAligned(_src.data(), alignof(_Ret)) && "Invalid alignment.");
+  OZZ_ASSERT((_src.size_bytes() % sizeof(_Ret)) == 0 && "Invalid size.");
 
   return {reinterpret_cast<_Ret*>(_src.begin()),
           reinterpret_cast<_Ret*>(_src.end())};

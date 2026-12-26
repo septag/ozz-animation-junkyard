@@ -42,6 +42,7 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
 
 // Some scene constants.
 const ozz::math::Box kBox(ozz::math::Float3(-.01f, -.1f, -.05f),
@@ -173,7 +174,7 @@ class UserChannelSampleApplication : public ozz::sample::Application {
       // Updates attachment state.
       // Triggering job ensures rising and falling edges symmetry, this can be
       // asserted.
-      assert(attached_ != edge.rising);
+      OZZ_ASSERT(attached_ != edge.rising);
       attached_ = edge.rising;
 
       // Knowing exact edge ratio, joint position can be re-sampled in order
@@ -254,7 +255,7 @@ class UserChannelSampleApplication : public ozz::sample::Application {
     // Finds the hand joint where the box should be attached.
     // If not found, let it be 0.
     for (int i = 0; i < skeleton_.num_joints(); i++) {
-      if (std::strstr(skeleton_.joint_names()[i], "thumb2")) {
+      if (strstr(skeleton_.joint_names()[i], "thumb2")) {
         attach_joint_ = i;
         break;
       }

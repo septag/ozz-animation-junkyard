@@ -73,7 +73,7 @@ int SortTriangles(const void* _left, const void* _right) {
 template <typename _Element>
 bool GetElement(const _Element& _layer, int _vertex_id, int _control_point,
                 typename _Element::ArrayElementType* _out) {
-  assert(_out);
+  OZZ_ASSERT(_out);
 
   int direct_array_id;
   switch (_layer.GetMappingMode()) {
@@ -146,10 +146,10 @@ bool BuildVertices(FbxMesh* _fbx_mesh,
     return false;
   }
 
-  assert(_fbx_mesh->GetElementNormalCount() > 0);
+  OZZ_ASSERT(_fbx_mesh->GetElementNormalCount() > 0);
   const FbxGeometryElementNormal* element_normals =
       _fbx_mesh->GetElementNormal(0);
-  assert(element_normals);
+  OZZ_ASSERT(element_normals);
 
   // Checks uvs availability.
   const FbxGeometryElementUV* element_uvs = nullptr;
@@ -203,13 +203,13 @@ bool BuildVertices(FbxMesh* _fbx_mesh,
   // Iterate all polygons and stores ctrl point to polygon mappings.
   int vertex_id = 0;
   for (int p = 0; p < polygon_count; ++p) {
-    assert(_fbx_mesh->GetPolygonSize(p) == 3 &&
+    OZZ_ASSERT(_fbx_mesh->GetPolygonSize(p) == 3 &&
            "Mesh must have been triangulated.");
 
     for (int v = 0; v < 3; ++v, ++vertex_id) {
       // Get control point.
       const int ctrl_point = _fbx_mesh->GetPolygonVertex(p, v);
-      assert(ctrl_point >= 0);
+      OZZ_ASSERT(ctrl_point >= 0);
       ControlPointRemap& remap = _remap->at(ctrl_point);
 
       // Get vertex position.
@@ -318,7 +318,7 @@ bool BuildVertices(FbxMesh* _fbx_mesh,
       }
 
       if (redundant_with >= 0) {
-        assert(redundant_with <= std::numeric_limits<uint16_t>::max());
+        OZZ_ASSERT(redundant_with <= std::numeric_limits<uint16_t>::max());
 
         // Reuse existing vertex.
         _output_mesh->triangle_indices[p * 3 + v] =
@@ -331,7 +331,7 @@ bool BuildVertices(FbxMesh* _fbx_mesh,
                           << std::numeric_limits<uint16_t>::max()
                           << ") to fit in the index "
                              "buffer."
-                          << std::endl;
+                          << ozz::log::endl;
           return false;
         }
 
@@ -402,19 +402,19 @@ bool BuildSkin(FbxMesh* _fbx_mesh,
                const ControlPointsRemap& _remap,
                const ozz::animation::Skeleton& _skeleton,
                ozz::sample::Mesh* _output_mesh) {
-  assert(_output_mesh->parts.size() == 1 &&
+  OZZ_ASSERT(_output_mesh->parts.size() == 1 &&
          _output_mesh->parts[0].vertex_count() != 0);
   ozz::sample::Mesh::Part& part = _output_mesh->parts[0];
 
   const int skin_count = _fbx_mesh->GetDeformerCount(FbxDeformer::eSkin);
   if (skin_count == 0) {
-    ozz::log::Err() << "No skin found." << std::endl;
+    ozz::log::Err() << "No skin found." << ozz::log::endl;
     return false;
   }
   if (skin_count > 1) {
     ozz::log::Log()
         << "More than one skin found, only the first one will be processed."
-        << std::endl;
+        << ozz::log::endl;
   }
 
   // Get skinning indices and weights.
@@ -422,7 +422,7 @@ bool BuildSkin(FbxMesh* _fbx_mesh,
       static_cast<FbxSkin*>(_fbx_mesh->GetDeformer(0, FbxDeformer::eSkin));
   FbxSkin::EType skinning_type = deformer->GetSkinningType();
   if (skinning_type != FbxSkin::eRigid && skinning_type != FbxSkin::eLinear) {
-    ozz::log::Err() << "Unsupported skinning type" << std::endl;
+    ozz::log::Err() << "Unsupported skinning type" << ozz::log::endl;
     return false;
   }
 
@@ -456,14 +456,14 @@ bool BuildSkin(FbxMesh* _fbx_mesh,
     const FbxNode* node = cluster->GetLink();
     if (!node) {
       ozz::log::Log() << "No node linked to cluster " << cluster->GetName()
-                      << "." << std::endl;
+                      << "." << ozz::log::endl;
       continue;
     }
 
     const FbxCluster::ELinkMode mode = cluster->GetLinkMode();
     if (mode != FbxCluster::eNormalize) {
       ozz::log::Err() << "Unsupported link mode for joint " << node->GetName()
-                      << "." << std::endl;
+                      << "." << ozz::log::endl;
       return false;
     }
 
@@ -471,7 +471,7 @@ bool BuildSkin(FbxMesh* _fbx_mesh,
     JointsMap::const_iterator it = joints_map.find(node->GetName());
     if (it == joints_map.end()) {
       ozz::log::Err() << "Required joint " << node->GetName()
-                      << " not found in provided skeleton." << std::endl;
+                      << " not found in provided skeleton." << ozz::log::endl;
       return false;
     }
     const uint16_t joint = it->second;
@@ -578,7 +578,7 @@ bool BuildSkin(FbxMesh* _fbx_mesh,
   if (vertex_isnt_influenced) {
     ozz::log::LogV() << "At least one vertex isn't influenced by any joints. "
                         "It's been reassigned to root joint."
-                     << std::endl;
+                     << ozz::log::endl;
   }
 
   return true;
@@ -586,13 +586,13 @@ bool BuildSkin(FbxMesh* _fbx_mesh,
 
 // Limits the number of joints influencing a vertex.
 bool LimitInfluences(ozz::sample::Mesh& _skinned_mesh, int _limit) {
-  assert(_skinned_mesh.parts.size() == 1);
+  OZZ_ASSERT(_skinned_mesh.parts.size() == 1);
 
   ozz::sample::Mesh::Part& in_part = _skinned_mesh.parts.front();
 
   // Check if it's actually needed to limit the number of influences.
   const int max_influences = in_part.influences_count();
-  assert(max_influences > 0);
+  OZZ_ASSERT(max_influences > 0);
   if (max_influences <= _limit) {
     return true;
   }
@@ -630,10 +630,10 @@ bool LimitInfluences(ozz::sample::Mesh& _skinned_mesh, int _limit) {
 // indices to the subset of used joints. It also reorders inverse bin pose
 // matrices.
 bool RemapIndices(ozz::sample::Mesh* _skinned_mesh) {
-  assert(_skinned_mesh->parts.size() == 1);
+  OZZ_ASSERT(_skinned_mesh->parts.size() == 1);
 
   ozz::sample::Mesh::Part& in_part = _skinned_mesh->parts.front();
-  assert(in_part.influences_count() > 0);
+  OZZ_ASSERT(in_part.influences_count() > 0);
 
   // Collects all unique indices.
   ozz::sample::Mesh::Part::JointIndices local_indices = in_part.joint_indices;
@@ -672,15 +672,15 @@ bool RemapIndices(ozz::sample::Mesh* _skinned_mesh) {
 // number of influencing joints.
 bool SplitParts(const ozz::sample::Mesh& _skinned_mesh,
                 ozz::sample::Mesh* _partitionned_mesh) {
-  assert(_skinned_mesh.parts.size() == 1);
-  assert(_partitionned_mesh->parts.size() == 0);
+  OZZ_ASSERT(_skinned_mesh.parts.size() == 1);
+  OZZ_ASSERT(_partitionned_mesh->parts.size() == 0);
 
   const ozz::sample::Mesh::Part& in_part = _skinned_mesh.parts.front();
   const size_t vertex_count = in_part.vertex_count();
 
   // Creates one mesh part per influence.
   const int max_influences = in_part.influences_count();
-  assert(max_influences > 0);
+  OZZ_ASSERT(max_influences > 0);
 
   // Bucket-sort vertices per influence count.
   typedef ozz::vector<ozz::vector<size_t>> BuckedVertices;
@@ -881,7 +881,7 @@ bool StripWeights(ozz::sample::Mesh* _mesh) {
         }
       }
     }
-    assert(static_cast<int>(part.joint_weights.size()) ==
+    OZZ_ASSERT(static_cast<int>(part.joint_weights.size()) ==
            vertex_count * (influence_count - 1));
   }
 
@@ -902,17 +902,17 @@ int main(int _argc, const char** _argv) {
   ozz::animation::Skeleton skeleton;
   {
     ozz::log::Out() << "Loading skeleton archive " << OPTIONS_skeleton.value()
-                    << "." << std::endl;
+                    << "." << ozz::log::endl;
     ozz::io::File file(OPTIONS_skeleton.value(), "rb");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open skeleton file "
-                      << OPTIONS_skeleton.value() << "." << std::endl;
+                      << OPTIONS_skeleton.value() << "." << ozz::log::endl;
       return EXIT_FAILURE;
     }
     ozz::io::IArchive archive(&file);
     if (!archive.TestTag<ozz::animation::Skeleton>()) {
       ozz::log::Err() << "Failed to load skeleton instance from file "
-                      << OPTIONS_skeleton.value() << "." << std::endl;
+                      << OPTIONS_skeleton.value() << "." << ozz::log::endl;
       return EXIT_FAILURE;
     }
 
@@ -927,28 +927,28 @@ int main(int _argc, const char** _argv) {
       OPTIONS_file, "", fbx_manager, settings);
   if (!scene_loader.scene()) {
     ozz::log::Err() << "Failed to import file " << OPTIONS_file.value() << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return EXIT_FAILURE;
   }
 
   const int num_meshes = scene_loader.scene()->GetSrcObjectCount<FbxMesh>();
   if (num_meshes == 0) {
     ozz::log::Err() << "No mesh to process in this file: "
-                    << OPTIONS_file.value() << "." << std::endl;
+                    << OPTIONS_file.value() << "." << ozz::log::endl;
     return EXIT_FAILURE;
   } else if (num_meshes > 1) {
     ozz::log::Err() << "There's more than one mesh in the file: "
                     << OPTIONS_file.value() << ". All (" << num_meshes
                     << ") meshes will be concatenated to the output file."
-                    << std::endl;
+                    << ozz::log::endl;
   }
 
   FbxGeometryConverter converter(fbx_manager);
   {  // Clean and triangulates the scene.
-    ozz::log::LogV() << "Triangulating scene." << std::endl;
+    ozz::log::LogV() << "Triangulating scene." << ozz::log::endl;
     converter.RemoveBadPolygonsFromMeshes(scene_loader.scene());
     if (!converter.Triangulate(scene_loader.scene(), true)) {
-      ozz::log::Err() << "Failed to triangulating meshes." << std::endl;
+      ozz::log::Err() << "Failed to triangulating meshes." << ozz::log::endl;
       return EXIT_FAILURE;
     }
   }
@@ -960,7 +960,7 @@ int main(int _argc, const char** _argv) {
     FbxMesh* mesh = scene_loader.scene()->GetSrcObject<FbxMesh>(m);
     if (!mesh->IsTriangleMesh()) {  // Triangulation can have failed.
       ozz::log::Log() << "Mesh " << m << " \"" << mesh->GetName()
-                      << "\" isn't triangulated, skipping." << std::endl;
+                      << "\" isn't triangulated, skipping." << ozz::log::endl;
       continue;
     }
 
@@ -970,7 +970,7 @@ int main(int _argc, const char** _argv) {
 
     ControlPointsRemap remap;
     if (!BuildVertices(mesh, scene_loader.converter(), &remap, &output_mesh)) {
-      ozz::log::Err() << "Failed to read vertices." << std::endl;
+      ozz::log::Err() << "Failed to read vertices." << ozz::log::endl;
       return EXIT_FAILURE;
     }
 
@@ -978,7 +978,7 @@ int main(int _argc, const char** _argv) {
     if (mesh->GetDeformerCount(FbxDeformer::eSkin) > 0) {
       if (!BuildSkin(mesh, scene_loader.converter(), remap, skeleton,
                      &output_mesh)) {
-        ozz::log::Err() << "Failed to read skinning data." << std::endl;
+        ozz::log::Err() << "Failed to read skinning data." << ozz::log::endl;
         return EXIT_FAILURE;
       }
 
@@ -987,7 +987,7 @@ int main(int _argc, const char** _argv) {
         ozz::sample::Mesh partitioned_meshes;
         if (!LimitInfluences(output_mesh, OPTIONS_max_influences)) {
           ozz::log::Err() << "Failed to limit number of joint influences."
-                          << std::endl;
+                          << ozz::log::endl;
           return EXIT_FAILURE;
         }
       }
@@ -996,7 +996,7 @@ int main(int _argc, const char** _argv) {
       // this function remaps joint indices to the subset of used joints. It
       // also reoders inverse bin pose matrices.
       if (!RemapIndices(&output_mesh)) {
-        ozz::log::Err() << "Failed to remap joint indices." << std::endl;
+        ozz::log::Err() << "Failed to remap joint indices." << ozz::log::endl;
         return EXIT_FAILURE;
       }
 
@@ -1004,7 +1004,7 @@ int main(int _argc, const char** _argv) {
       if (OPTIONS_split) {
         ozz::sample::Mesh partitioned_meshes;
         if (!SplitParts(output_mesh, &partitioned_meshes)) {
-          ozz::log::Err() << "Failed to partitioned meshes." << std::endl;
+          ozz::log::Err() << "Failed to partitioned meshes." << ozz::log::endl;
           return EXIT_FAILURE;
         }
 
@@ -1013,11 +1013,11 @@ int main(int _argc, const char** _argv) {
       }
 
       if (!StripWeights(&output_mesh)) {
-        ozz::log::Err() << "Failed to strip weights." << std::endl;
+        ozz::log::Err() << "Failed to strip weights." << ozz::log::endl;
         return EXIT_FAILURE;
       }
 
-      assert(OPTIONS_max_influences <= 0 ||
+      OZZ_ASSERT(OPTIONS_max_influences <= 0 ||
              output_mesh.max_influences_count() <= OPTIONS_max_influences);
     }
   }
@@ -1026,7 +1026,7 @@ int main(int _argc, const char** _argv) {
   ozz::io::File mesh_file(OPTIONS_mesh, "wb");
   if (!mesh_file.opened()) {
     ozz::log::Err() << "Failed to open output file: " << OPTIONS_mesh.value()
-                    << std::endl;
+                    << ozz::log::endl;
     return EXIT_FAILURE;
   }
 
@@ -1041,7 +1041,7 @@ int main(int _argc, const char** _argv) {
   }
 
   ozz::log::Log() << "Mesh binary archive successfully outputted for file "
-                  << OPTIONS_file.value() << "." << std::endl;
+                  << OPTIONS_file.value() << "." << ozz::log::endl;
 
   return EXIT_SUCCESS;
 }

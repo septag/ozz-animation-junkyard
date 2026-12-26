@@ -28,7 +28,7 @@
 #ifndef OZZ_OZZ_BASE_MATHS_SIMD_QUATERNION_H_
 #define OZZ_OZZ_BASE_MATHS_SIMD_QUATERNION_H_
 
-#include <cmath>
+#include "ozz/base/cmath.h"
 
 #include "ozz/base/maths/simd_math.h"
 
@@ -157,7 +157,7 @@ OZZ_INLINE SimdInt4 IsNormalizedEst(const SimdQuaternion& _q) {
 
 OZZ_INLINE SimdQuaternion SimdQuaternion::FromAxisAngle(_SimdFloat4 _axis,
                                                         _SimdFloat4 _angle) {
-  assert(AreAllTrue1(IsNormalizedEst3(_axis)) && "axis is not normalized.");
+  OZZ_ASSERT(AreAllTrue1(IsNormalizedEst3(_axis)) && "axis is not normalized.");
   const SimdFloat4 half_angle = _angle * simd_float4::Load1(.5f);
   const SimdFloat4 half_sin = SinX(half_angle);
   const SimdFloat4 half_cos = CosX(half_angle);
@@ -170,8 +170,8 @@ OZZ_INLINE SimdQuaternion SimdQuaternion::FromAxisCosAngle(_SimdFloat4 _axis,
   const SimdFloat4 one = simd_float4::one();
   const SimdFloat4 half = simd_float4::Load1(.5f);
 
-  assert(AreAllTrue1(IsNormalizedEst3(_axis)) && "axis is not normalized.");
-  assert(AreAllTrue1(And(CmpGe(_cos, -one), CmpLe(_cos, one))) &&
+  OZZ_ASSERT(AreAllTrue1(IsNormalizedEst3(_axis)) && "axis is not normalized.");
+  OZZ_ASSERT(AreAllTrue1(And(CmpGe(_cos, -one), CmpLe(_cos, one))) &&
          "cos is not in [-1,1] range.");
 
   const SimdFloat4 half_cos2 = (one + _cos) * half;
@@ -186,7 +186,7 @@ OZZ_INLINE SimdQuaternion SimdQuaternion::FromAxisCosAngle(_SimdFloat4 _axis,
 // Returns to an axis angle representation of quaternion _q.
 // Assumes quaternion _q is normalized.
 OZZ_INLINE SimdFloat4 ToAxisAngle(const SimdQuaternion& _q) {
-  assert(AreAllTrue1(IsNormalizedEst4(_q.xyzw)) && "_q is not normalized.");
+  OZZ_ASSERT(AreAllTrue1(IsNormalizedEst4(_q.xyzw)) && "_q is not normalized.");
   const SimdFloat4 x_axis = simd_float4::x_axis();
   const SimdFloat4 clamped_w = Clamp(-x_axis, SplatW(_q.xyzw), x_axis);
   const SimdFloat4 half_angle = ACosX(clamped_w);
@@ -217,7 +217,7 @@ OZZ_INLINE SimdQuaternion SimdQuaternion::FromVectors(_SimdFloat4 _from,
     // normalize the quaternion.
     float from[4];
     ozz::math::StorePtrU(_from, from);
-    quat.xyzw = std::abs(from[0]) > std::abs(from[2])
+    quat.xyzw = ozz::abs(from[0]) > ozz::abs(from[2])
                     ? ozz::math::simd_float4::Load(-from[1], from[0], 0.f, 0.f)
                     : ozz::math::simd_float4::Load(0.f, -from[2], from[1], 0.f);
   } else {
@@ -230,7 +230,7 @@ OZZ_INLINE SimdQuaternion SimdQuaternion::FromVectors(_SimdFloat4 _from,
 OZZ_INLINE SimdQuaternion SimdQuaternion::FromUnitVectors(_SimdFloat4 _from,
                                                           _SimdFloat4 _to) {
   // http://lolengine.net/blog/2014/02/24/quaternion-from-two-vectors-final
-  assert(ozz::math::AreAllTrue1(
+  OZZ_ASSERT(ozz::math::AreAllTrue1(
              And(IsNormalizedEst3(_from), IsNormalizedEst3(_to))) &&
          "Input vectors must be normalized.");
 
@@ -243,7 +243,7 @@ OZZ_INLINE SimdQuaternion SimdQuaternion::FromUnitVectors(_SimdFloat4 _from,
     float from[4];
     ozz::math::StorePtrU(_from, from);
     SimdQuaternion quat = {
-        std::abs(from[0]) > std::abs(from[2])
+        ozz::abs(from[0]) > ozz::abs(from[2])
             ? ozz::math::simd_float4::Load(-from[1], from[0], 0.f, 0.f)
             : ozz::math::simd_float4::Load(0.f, -from[2], from[1], 0.f)};
     return quat;

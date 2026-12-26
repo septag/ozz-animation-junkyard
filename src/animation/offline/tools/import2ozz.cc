@@ -52,7 +52,7 @@ static bool ValidateEndianness(const ozz::options::Option& _option,
                std::strcmp(option.value(), "big") == 0;
   if (!valid) {
     ozz::log::Err() << "Invalid endianness option \"" << option << "\""
-                    << std::endl;
+                    << ozz::log::endl;
   }
   return valid;
 }
@@ -72,7 +72,7 @@ ozz::Endianness InitializeEndianness() {
     endianness = ozz::kBigEndian;
   }
   ozz::log::LogV() << (endianness == ozz::kLittleEndian ? "Little" : "Big")
-                   << " endian output binary format selected." << std::endl;
+                   << " endian output binary format selected." << ozz::log::endl;
   return endianness;
 }
 
@@ -85,7 +85,7 @@ static bool ValidateLogLevel(const ozz::options::Option& _option,
                std::strcmp(option.value(), "silent") == 0;
   if (!valid) {
     ozz::log::Err() << "Invalid log level option \"" << option << "\""
-                    << std::endl;
+                    << ozz::log::endl;
   }
   return valid;
 }
@@ -105,7 +105,7 @@ void InitializeLogLevel() {
     log_level = ozz::log::kVerbose;
   }
   ozz::log::SetLevel(log_level);
-  ozz::log::LogV() << "Verbose log level activated." << std::endl;
+  ozz::log::LogV() << "Verbose log level activated." << ozz::log::endl;
 }
 
 namespace ozz {
@@ -136,32 +136,32 @@ int OzzImporter::operator()(int _argc, const char** _argv) {
   // Ensures file to import actually exist.
   if (!ozz::io::File::Exist(OPTIONS_file)) {
     ozz::log::Err() << "File \"" << OPTIONS_file << "\" doesn't exist."
-                    << std::endl;
+                    << ozz::log::endl;
     return EXIT_FAILURE;
   }
 
   // Imports animations from the document.
-  ozz::log::Log() << "Importing file \"" << OPTIONS_file << "\"" << std::endl;
+  ozz::log::Log() << "Importing file \"" << OPTIONS_file << "\"" << ozz::log::endl;
   if (!Load(OPTIONS_file)) {
     ozz::log::Err() << "Failed to import file \"" << OPTIONS_file << "\"."
-                    << std::endl;
+                    << ozz::log::endl;
     return EXIT_FAILURE;
   }
 
   // Handles skeleton import processing
   if (!ImportSkeleton(config, this, endianness)) {
     ozz::log::Err() << "Importing skeleton failed, exiting with failure code."
-                    << std::endl;
+                    << ozz::log::endl;
     return EXIT_FAILURE;
   }
 
   // Handles animations import processing
   if (!ImportAnimations(config, this, endianness)) {
     ozz::log::Err() << "Importing animations failed, exiting with failure code."
-                    << std::endl;
+                    << ozz::log::endl;
     return EXIT_FAILURE;
   }
-  ozz::log::Log() << "Exiting importer successfully." << std::endl;
+  ozz::log::Log() << "Exiting importer successfully." << ozz::log::endl;
   return EXIT_SUCCESS;
 }
 
@@ -186,7 +186,7 @@ ozz::string OzzImporter::BuildFilename(const char* _filename,
     ozz::log::Log() << "Resource name \"" << _data_name
                     << "\" was changed to \"" << data_name
                     << "\" in order to be used as a valid filename."
-                    << std::endl;
+                    << ozz::log::endl;
   }
   return output;
 }

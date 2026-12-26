@@ -3,6 +3,7 @@ add_library(ozz_base
   memory/allocator.cc
   platform.cc
   log.cc
+  containers/string.cc
   containers/string_archive.cc
   encode/group_varint.cc
   io/archive.cc
@@ -18,6 +19,9 @@ target_sources(ozz_base PUBLIC
   BASE_DIRS ${PROJECT_SOURCE_DIR}/include
   FILES
     ${PROJECT_SOURCE_DIR}/include/ozz/base/export.h
+    ${PROJECT_SOURCE_DIR}/include/ozz/base/algorithm.h
+    ${PROJECT_SOURCE_DIR}/include/ozz/base/cmath.h
+    ${PROJECT_SOURCE_DIR}/include/ozz/base/utility.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/endianness.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/gtest_helper.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/memory/allocator.h
@@ -25,17 +29,13 @@ target_sources(ozz_base PUBLIC
     ${PROJECT_SOURCE_DIR}/include/ozz/base/platform.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/span.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/log.h
-    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/intrusive_list.h
-    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/deque.h
-    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/list.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/map.h
-    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/queue.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/set.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/stack.h
+    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/fixed_string.h
+    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/fixed_string_archive.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/string.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/string_archive.h
-    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/unordered_map.h
-    ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/unordered_set.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/vector.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/vector_archive.h
     ${PROJECT_SOURCE_DIR}/include/ozz/base/containers/std_allocator.h
@@ -73,6 +73,9 @@ target_compile_options(ozz_base PUBLIC $<$<CXX_COMPILER_ID:MSVC>:/wd4251>)
 target_include_directories(ozz_base
   PRIVATE
     ${PROJECT_SOURCE_DIR}/src)
+
+# [junkyard] ozz is built on top of Junkyard Core.
+target_link_libraries(ozz_base PUBLIC ozz_junkyard_core)
 
 set_target_properties(ozz_base PROPERTIES FOLDER "ozz")
 

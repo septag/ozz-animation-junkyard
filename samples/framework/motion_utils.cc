@@ -27,7 +27,6 @@
 
 #include "framework/motion_utils.h"
 
-#include <cassert>
 
 #include "framework/renderer.h"
 #include "framework/utils.h"
@@ -38,18 +37,19 @@
 #include "ozz/base/log.h"
 #include "ozz/base/maths/simd_math.h"
 #include "ozz/base/maths/transform.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace sample {
 
 bool LoadMotionTrack(const char* _filename, MotionTrack* _track) {
-  assert(_filename && _track);
+  OZZ_ASSERT(_filename && _track);
   ozz::log::Out() << "Loading motion tracks archive: " << _filename << "."
-                  << std::endl;
+                  << ozz::log::endl;
   ozz::io::File file(_filename, "rb");
   if (!file.opened()) {
     ozz::log::Err() << "Failed to open motion tracks file " << _filename << "."
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
   ozz::io::IArchive archive(&file);
@@ -61,7 +61,7 @@ bool LoadMotionTrack(const char* _filename, MotionTrack* _track) {
     if (!archive.TestTag<ozz::animation::Float3Track>()) {
       ozz::log::Err()
           << "Failed to load position motion track instance from file "
-          << _filename << "." << std::endl;
+          << _filename << "." << ozz::log::endl;
       return false;
     }
     archive >> _track->position;
@@ -69,7 +69,7 @@ bool LoadMotionTrack(const char* _filename, MotionTrack* _track) {
     if (!archive.TestTag<ozz::animation::QuaternionTrack>()) {
       ozz::log::Err()
           << "Failed to load rotation motion track instance from file "
-          << _filename << "." << std::endl;
+          << _filename << "." << ozz::log::endl;
       return false;
     }
     archive >> _track->rotation;
@@ -250,7 +250,7 @@ bool DrawMotion(ozz::sample::Renderer* _renderer,
   bool success = true;
 
   // Changes alpha curve to be more visible.
-  const float alpha = std::sqrt(_alpha);
+  const float alpha = ozz::sqrt(_alpha);
 
   // Find track current transform in order to correctly place the motion at
   // character transform.
@@ -264,9 +264,9 @@ bool DrawMotion(ozz::sample::Renderer* _renderer,
   ozz::vector<ozz::math::Float3> points;
   auto sample = [&sampler, &_motion_track, &points](
                     float _t, float _prev, const ozz::math::Quaternion& _rot) {
-    int loop = static_cast<int>(std::floor(_t) - std::floor(_prev));
+    int loop = static_cast<int>(ozz::floor(_t) - ozz::floor(_prev));
     bool success =
-        sampler.Update(_motion_track, _t - std::floor(_t), loop, _rot);
+        sampler.Update(_motion_track, _t - ozz::floor(_t), loop, _rot);
     points.push_back(sampler.current.translation);
     return success;
   };

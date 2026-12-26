@@ -25,87 +25,104 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #include "ozz/base/memory/allocator.h"
 
-#include <memory.h>
-
-#include <atomic>
-#include <cassert>
-#include <cstdlib>
-
-#include "ozz/base/maths/math_ex.h"
+#include "Core/Atomic.h"
 
 namespace ozz {
 namespace memory {
 
+// [junkyard] ozz default allocator forwards every allocation to a Junkyard
+// MemAllocator (Mem::GetDefaultAlloc() by default).
+// Junkyard allocators require the alignment to be known at deallocation time,
+// whereas ozz Deallocate interface doesn't provide it. So every block is
+// prefixed with a small header that stores the original block, the allocator
+// that allocated it and the alignment. Storing the allocator allows changing
+// the default MemAllocator at any time (ie: after static initialization
+// allocations), each block is freed by the allocator that allocated it.
 namespace {
 struct Header {
-  void* unaligned;
-  size_t size;
+  void* block;
+  MemAllocator* allocator;
+  uint32_t alignment;
 };
+
+MemAllocator* g_mem_allocator = nullptr;
+
+inline MemAllocator* GetMemAllocator() {
+  return g_mem_allocator ? g_mem_allocator : Mem::GetDefaultAlloc();
+}
 }  // namespace
 
-// Implements the basic heap allocator.
-// Will trace allocation count and assert in case of a memory leak.
-class HeapAllocator : public Allocator {
+class JunkyardAllocator : public Allocator {
  public:
-  HeapAllocator() { allocation_count_.store(0); }
-  ~HeapAllocator() {
-    assert(allocation_count_.load() == 0 && "Memory leak detected");
+  // Constant initialized, so it's usable during static initialization.
+  constexpr JunkyardAllocator() : allocation_count_(0) {}
+  ~JunkyardAllocator() override {
+    // Leaks are reported, like upstream ozz HeapAllocator did.
+    OZZ_ASSERT(Atomic::Load(&allocation_count_) == 0 &&
+               "Memory leak detected");
   }
 
+  int count() { return static_cast<int>(Atomic::Load(&allocation_count_)); }
+
  protected:
-  void* Allocate(size_t _size, size_t _alignment) {
-    // Allocates enough memory to store the header + required alignment space.
-    const size_t to_allocate = _size + sizeof(Header) + _alignment - 1;
-    char* unaligned = reinterpret_cast<char*>(malloc(to_allocate));
-    if (!unaligned) {
+  void* Allocate(size_t _size, size_t _alignment) override {
+    // Alignment is at least machine alignment. The header is stored in front
+    // of the aligned pointer, in an offset that preserves user alignment.
+    const uint32_t alignment = Max<uint32_t>(
+        static_cast<uint32_t>(_alignment), CONFIG_MACHINE_ALIGNMENT);
+    const size_t offset = Align(sizeof(Header), alignment);
+    MemAllocator* alloc = GetMemAllocator();
+    void* block = alloc->Malloc(_size + offset, alignment);
+    if (!block) {
       return nullptr;
     }
-    char* aligned = ozz::Align(unaligned + sizeof(Header), _alignment);
-    assert(aligned + _size <= unaligned + to_allocate);  // Don't overrun.
-    // Set the header
+    char* aligned = reinterpret_cast<char*>(block) + offset;
+    OZZ_ASSERT(IsAligned(aligned, alignment));
     Header* header = reinterpret_cast<Header*>(aligned - sizeof(Header));
-    assert(reinterpret_cast<char*>(header) >= unaligned);
-    header->unaligned = unaligned;
-    header->size = _size;
-    // Allocation's succeeded.
-    ++allocation_count_;
+    header->block = block;
+    header->allocator = alloc;
+    header->alignment = alignment;
+    Atomic::FetchAdd(&allocation_count_, 1u);
     return aligned;
   }
 
-  void Deallocate(void* _block) {
+  void Deallocate(void* _block) override {
     if (_block) {
-      Header* header = reinterpret_cast<Header*>(
+      const Header* header = reinterpret_cast<const Header*>(
           reinterpret_cast<char*>(_block) - sizeof(Header));
-      free(header->unaligned);
-      // Deallocation completed.
-      --allocation_count_;
+      header->allocator->Free(header->block, header->alignment);
+      Atomic::FetchSub(&allocation_count_, 1u);
     }
   }
 
  private:
-  // Internal allocation count used to track memory leaks.
-  // Should equals 0 at destruction time.
-  std::atomic_int allocation_count_;
+  AtomicUint32 allocation_count_;
 };
 
 namespace {
-// Instantiates the default heap allocator->
-HeapAllocator g_heap_allocator;
-
-// Instantiates the default heap allocator pointer.
-Allocator* g_default_allocator = &g_heap_allocator;
+JunkyardAllocator g_junkyard_allocator;
+Allocator* g_default_allocator = &g_junkyard_allocator;
 }  // namespace
 
-// Implements default allocator accessor.
 Allocator* default_allocator() { return g_default_allocator; }
 
-// Implements default allocator setter.
 Allocator* SetDefaulAllocator(Allocator* _allocator) {
   Allocator* previous = g_default_allocator;
   g_default_allocator = _allocator;
   return previous;
 }
+
+MemAllocator* SetDefaultMemAllocator(MemAllocator* _alloc) {
+  MemAllocator* previous = GetMemAllocator();
+  g_mem_allocator = _alloc;
+  return previous;
+}
+
+MemAllocator* GetDefaultMemAllocator() { return GetMemAllocator(); }
+
+int GetAllocationCount() { return g_junkyard_allocator.count(); }
 }  // namespace memory
 }  // namespace ozz

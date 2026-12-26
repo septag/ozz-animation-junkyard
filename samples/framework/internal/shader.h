@@ -30,6 +30,7 @@
 
 #include "ozz/base/memory/unique_ptr.h"
 #include "renderer_impl.h"
+#include "ozz/base/containers/vector.h"
 
 namespace ozz {
 namespace math {

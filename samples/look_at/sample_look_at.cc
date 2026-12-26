@@ -43,6 +43,9 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/cmath.h"
+#include "ozz/base/containers/vector.h"
+#include "ozz/base/containers/string.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -192,9 +195,9 @@ class LookAtSampleApplication : public ozz::sample::Application {
 
   // Sample arbitrary target animation implementation.
   bool MoveTarget(float _time) {
-    const ozz::math::Float3 animated_target(std::sin(_time * .5f),
-                                            std::cos(_time * .25f),
-                                            std::cos(_time) * .5f + .5f);
+    const ozz::math::Float3 animated_target(ozz::sin(_time * .5f),
+                                            ozz::cos(_time * .25f),
+                                            ozz::cos(_time) * .5f + .5f);
     target_ = target_offset_ + animated_target * target_extent_;
     return true;
   }
@@ -277,9 +280,9 @@ class LookAtSampleApplication : public ozz::sample::Application {
     const int last_joint = FindJoint(skeleton_, kJointChainLast);
     if (last_joint < 0) {
       ozz::log::Err() << "Last joint of the chain " +
-                             std::string(kJointChainLast) +
+                             ozz::string(kJointChainLast) +
                              " not found in skeleton hierarchy."
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -288,17 +291,17 @@ class LookAtSampleApplication : public ozz::sample::Application {
     for (; first_joint != ozz::animation::Skeleton::kNoParent;
          first_joint = skeleton_.joint_parents()[first_joint]) {
       joints_chain_.push_back(first_joint);
-      if (std::strcmp(skeleton_.joint_names()[first_joint], kJointChainFirst) ==
+      if (strcmp(skeleton_.joint_names()[first_joint], kJointChainFirst) ==
           0) {
         break;
       }
     }
     if (first_joint == ozz::animation::Skeleton::kNoParent) {
       ozz::log::Err() << "First joint of the chain " +
-                             std::string(kJointChainFirst) + " not found in " +
-                             std::string(kJointChainLast) +
+                             ozz::string(kJointChainFirst) + " not found in " +
+                             ozz::string(kJointChainLast) +
                              " skeleton hierarchy."
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -330,7 +333,7 @@ class LookAtSampleApplication : public ozz::sample::Application {
       if (num_joints < mesh.highest_joint_index()) {
         ozz::log::Err() << "The provided mesh doesn't match skeleton "
                            "(joint count mismatch)."
-                        << std::endl;
+                        << ozz::log::endl;
         return false;
       }
     }

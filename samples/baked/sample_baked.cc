@@ -39,6 +39,7 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -101,7 +102,7 @@ class BakedSampleApplication : public ozz::sample::Application {
 
     // Look for a "camera" joint.
     for (int i = 0; i < num_joints; i++) {
-      if (std::strstr(skeleton_.joint_names()[i], "camera")) {
+      if (strstr(skeleton_.joint_names()[i], "camera")) {
         camera_index_ = i;
         break;
       }

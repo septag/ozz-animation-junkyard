@@ -80,10 +80,10 @@ void DisplaysOptimizationstatistics(const RawAnimation& _non_optimized,
 
   ozz::log::LogV log;
   ozz::log::FloatPrecision precision_scope(log, 1);
-  log << "Optimization stage results:" << std::endl;
-  log << " - Translations: " << translation_ratio << ":1" << std::endl;
-  log << " - Rotations: " << rotation_ratio << ":1" << std::endl;
-  log << " - Scales: " << scale_ratio << ":1" << std::endl;
+  log << "Optimization stage results:" << ozz::log::endl;
+  log << " - Translations: " << translation_ratio << ":1" << ozz::log::endl;
+  log << " - Rotations: " << rotation_ratio << ":1" << ozz::log::endl;
+  log << " - Scales: " << scale_ratio << ":1" << ozz::log::endl;
 }
 
 unique_ptr<ozz::animation::Skeleton> LoadSkeleton(const char* _path) {
@@ -92,33 +92,33 @@ unique_ptr<ozz::animation::Skeleton> LoadSkeleton(const char* _path) {
   {
     if (*_path == 0) {
       ozz::log::Err() << "Missing input skeleton file from json config."
-                      << std::endl;
+                      << ozz::log::endl;
       return nullptr;
     }
     ozz::log::LogV() << "Opens input skeleton ozz binary file: " << _path
-                     << std::endl;
+                     << ozz::log::endl;
     ozz::io::File file(_path, "rb");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open input skeleton ozz binary file: \""
-                      << _path << "\"" << std::endl;
+                      << _path << "\"" << ozz::log::endl;
       return nullptr;
     }
     ozz::io::IArchive archive(&file);
 
     // File could contain a RawSkeleton or a Skeleton.
     if (archive.TestTag<RawSkeleton>()) {
-      ozz::log::LogV() << "Reading RawSkeleton from file." << std::endl;
+      ozz::log::LogV() << "Reading RawSkeleton from file." << ozz::log::endl;
 
       // Reading the skeleton cannot file.
       RawSkeleton raw_skeleton;
       archive >> raw_skeleton;
 
       // Builds runtime skeleton.
-      ozz::log::LogV() << "Builds runtime skeleton." << std::endl;
+      ozz::log::LogV() << "Builds runtime skeleton." << ozz::log::endl;
       SkeletonBuilder builder;
       skeleton = builder(raw_skeleton);
       if (!skeleton) {
-        ozz::log::Err() << "Failed to build runtime skeleton." << std::endl;
+        ozz::log::Err() << "Failed to build runtime skeleton." << ozz::log::endl;
         return nullptr;
       }
     } else if (archive.TestTag<Skeleton>()) {
@@ -128,7 +128,7 @@ unique_ptr<ozz::animation::Skeleton> LoadSkeleton(const char* _path) {
       archive >> *skeleton;
     } else {
       ozz::log::Err() << "Failed to read input skeleton from binary file: "
-                      << _path << std::endl;
+                      << _path << ozz::log::endl;
       return nullptr;
     }
   }
@@ -166,7 +166,7 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
   // Must be done before converting to additive, to be sure hierarchy length is
   // valid when optimizing.
   if (_config["optimize"].asBool()) {
-    ozz::log::Log() << "Optimizing animation." << std::endl;
+    ozz::log::Log() << "Optimizing animation." << ozz::log::endl;
     AnimationOptimizer optimizer;
 
     // Setup optimizer from config parameters.
@@ -193,14 +193,14 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
           ozz::log::LogV() << "Found joint \"" << joint_name
                            << "\" matching pattern \"" << name_pattern
                            << "\" for joint optimization setting override."
-                           << std::endl;
+                           << ozz::log::endl;
 
           const AnimationOptimizer::JointsSetting::value_type entry(j, setting);
           const bool newly =
               optimizer.joints_setting_override.insert(entry).second;
           if (!newly) {
             ozz::log::Log() << "Redundant optimization setting for pattern \""
-                            << name_pattern << "\"" << std::endl;
+                            << name_pattern << "\"" << ozz::log::endl;
           }
         }
       }
@@ -208,13 +208,13 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
       if (!found) {
         ozz::log::Log()
             << "No joint found for optimization setting for pattern \""
-            << name_pattern << "\"" << std::endl;
+            << name_pattern << "\"" << ozz::log::endl;
       }
     }
 
     RawAnimation raw_optimized_animation;
     if (!optimizer(raw_animation, _skeleton, &raw_optimized_animation)) {
-      ozz::log::Err() << "Failed to optimize animation." << std::endl;
+      ozz::log::Err() << "Failed to optimize animation." << ozz::log::endl;
       return false;
     }
 
@@ -225,12 +225,12 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
     raw_animation = std::move(raw_optimized_animation);
   } else {
     ozz::log::LogV() << "Optimization for animation \"" << _input_animation.name
-                     << "\" is disabled." << std::endl;
+                     << "\" is disabled." << ozz::log::endl;
   }
 
   // Make delta animation if requested.
   if (_config["additive"].asBool()) {
-    ozz::log::Log() << "Makes additive animation." << std::endl;
+    ozz::log::Log() << "Makes additive animation." << ozz::log::endl;
 
     AdditiveAnimationBuilder additive_builder;
     RawAnimation raw_additive;
@@ -238,7 +238,7 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
     AdditiveReferenceEnum::Value reference;
     bool enum_found = AdditiveReference::GetEnumFromName(
         _config["additive_reference"].asCString(), &reference);
-    assert(enum_found);  // Already checked on config side.
+    OZZ_ASSERT(enum_found);  // Already checked on config side.
 
     bool succeeded = false;
     if (enum_found && reference == AdditiveReferenceEnum::kSkeleton) {
@@ -251,7 +251,7 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
     }
 
     if (!succeeded) {
-      ozz::log::Err() << "Failed to make additive animation." << std::endl;
+      ozz::log::Err() << "Failed to make additive animation." << ozz::log::endl;
       return false;
     }
 
@@ -262,12 +262,12 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
   // Builds runtime animation.
   unique_ptr<Animation> animation;
   if (!_config["raw"].asBool()) {
-    ozz::log::Log() << "Builds runtime animation." << std::endl;
+    ozz::log::Log() << "Builds runtime animation." << ozz::log::endl;
     AnimationBuilder builder;
     builder.iframe_interval = _config["iframe_interval"].asFloat();
     animation = builder(raw_animation);
     if (!animation) {
-      ozz::log::Err() << "Failed to build runtime animation." << std::endl;
+      ozz::log::Err() << "Failed to build runtime animation." << ozz::log::endl;
       return false;
     }
   }
@@ -282,11 +282,11 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
         _config["filename"].asCString(), raw_animation.name.c_str());
 
     ozz::log::LogV() << "Opens output file: \"" << filename << "\""
-                     << std::endl;
+                     << ozz::log::endl;
     ozz::io::File file(filename.c_str(), "wb");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open output file: \"" << filename << "\""
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -295,16 +295,16 @@ bool Export(OzzImporter& _importer, const RawAnimation& _input_animation,
 
     // Fills output archive with the animation.
     if (_config["raw"].asBool()) {
-      ozz::log::Log() << "Outputs RawAnimation to binary archive." << std::endl;
+      ozz::log::Log() << "Outputs RawAnimation to binary archive." << ozz::log::endl;
       archive << raw_animation;
     } else {
-      ozz::log::Log() << "Outputs Animation to binary archive." << std::endl;
+      ozz::log::Log() << "Outputs Animation to binary archive." << ozz::log::endl;
       archive << *animation;
     }
   }
 
   ozz::log::LogV() << "Animation binary archive successfully outputted."
-                   << std::endl;
+                   << ozz::log::endl;
 
   return true;
 }  // namespace
@@ -313,12 +313,12 @@ bool ProcessAnimation(OzzImporter& _importer, const char* _clip_name,
                       const Skeleton& _skeleton, const Json::Value& _config,
                       RawAnimation* _animation) {
   ozz::log::Log() << "Extracting animation \"" << _clip_name << "\""
-                  << std::endl;
+                  << ozz::log::endl;
 
   if (!_importer.Import(_clip_name, _skeleton,
                         _config["sampling_rate"].asFloat(), _animation)) {
     ozz::log::Err() << "Failed to import animation \"" << _clip_name << "\""
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -342,7 +342,7 @@ bool ImportAnimations(const Json::Value& _config, OzzImporter* _importer,
   if (animations_config.size() == 0) {
     ozz::log::Log() << "Configuration contains no animation import "
                        "definition, animations import will be skipped."
-                    << std::endl;
+                    << ozz::log::endl;
     return true;
   }
 
@@ -352,7 +352,7 @@ bool ImportAnimations(const Json::Value& _config, OzzImporter* _importer,
 
   // Are there animations available
   if (import_clip_names.empty()) {
-    ozz::log::Err() << "No animation found." << std::endl;
+    ozz::log::Err() << "No animation found." << ozz::log::endl;
     return true;
   }
 
@@ -376,7 +376,7 @@ bool ImportAnimations(const Json::Value& _config, OzzImporter* _importer,
     if (*clip_match == 0) {
       ozz::log::Log() << "No clip name provided. Animation import "
                          "will be skipped."
-                      << std::endl;
+                      << ozz::log::endl;
       continue;
     }
 
@@ -424,12 +424,12 @@ bool ImportAnimations(const Json::Value& _config, OzzImporter* _importer,
     // Don't display any message if no animation is supposed to be imported.
     if (0 == num_not_clip_animation && *clip_match != 0) {
       ozz::log::Log() << "No matching animation found for \"" << clip_match
-                      << "\"." << std::endl;
+                      << "\"." << ozz::log::endl;
     }
 
     if (num_valid_animation != num_not_clip_animation) {
       ozz::log::Log() << "Animation with clip name \"" << clip_match
-                      << "\" failed when import" << std::endl;
+                      << "\" failed when import" << ozz::log::endl;
       success = false;
     }
   }

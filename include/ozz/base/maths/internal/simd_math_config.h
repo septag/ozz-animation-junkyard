@@ -42,12 +42,10 @@
 #endif
 
 #if defined(__FMA__) || defined(OZZ_SIMD_FMA)
-#include <immintrin.h>
 #define OZZ_SIMD_FMA
 #endif
 
 #if defined(__AVX__) || defined(OZZ_SIMD_AVX)
-#include <immintrin.h>
 #define OZZ_SIMD_AVX
 #define OZZ_SIMD_SSE4_2  // SSE4.2 is available if avx is.
 #endif

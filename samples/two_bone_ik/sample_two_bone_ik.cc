@@ -25,7 +25,7 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <algorithm>
+#include "ozz/base/algorithm.h"
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -41,6 +41,8 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/memory/allocator.h"
 #include "ozz/options/options.h"
+#include "ozz/base/cmath.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -213,18 +215,18 @@ class TwoBoneIKSampleApplication : public ozz::sample::Application {
     start_joint_ = mid_joint_ = end_joint_ = -1;
     for (int i = 0; i < skeleton_.num_joints(); i++) {
       const char* joint_name = skeleton_.joint_names()[i];
-      if (std::strcmp(joint_name, "shoulder") == 0) {
+      if (strcmp(joint_name, "shoulder") == 0) {
         start_joint_ = i;
-      } else if (std::strcmp(joint_name, "forearm") == 0) {
+      } else if (strcmp(joint_name, "forearm") == 0) {
         mid_joint_ = i;
-      } else if (std::strcmp(joint_name, "wrist") == 0) {
+      } else if (strcmp(joint_name, "wrist") == 0) {
         end_joint_ = i;
       }
     }
 
     // Fails if a joint is missing.
     if (start_joint_ < 0 || mid_joint_ < 0 || end_joint_ < 0) {
-      ozz::log::Err() << "Failed to find required joints." << std::endl;
+      ozz::log::Err() << "Failed to find required joints." << ozz::log::endl;
       return false;
     }
 
@@ -341,8 +343,8 @@ class TwoBoneIKSampleApplication : public ozz::sample::Application {
 
  private:
   bool MoveTarget(float _time) {
-    const float anim_extent = (1.f - std::cos(_time)) * .5f * target_extent_;
-    const int floor = static_cast<int>(std::fabs(_time) / ozz::math::k2Pi);
+    const float anim_extent = (1.f - ozz::cos(_time)) * .5f * target_extent_;
+    const int floor = static_cast<int>(ozz::fabs(_time) / ozz::math::k2Pi);
 
     target_ = target_offset_;
     (&target_.x)[floor % 3] += anim_extent;

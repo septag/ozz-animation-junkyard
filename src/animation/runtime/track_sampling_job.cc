@@ -27,8 +27,7 @@
 
 #include "ozz/animation/runtime/track_sampling_job.h"
 
-#include <algorithm>
-#include <cassert>
+#include "ozz/base/algorithm.h"
 
 #include "ozz/animation/runtime/track.h"
 #include "ozz/base/maths/math_ex.h"
@@ -54,7 +53,7 @@ bool TrackSamplingJob<_Track>::Run() const {
   // Search keyframes to interpolate.
   const span<const float> ratios = track->ratios();
   const span<const ValueType> values = track->values();
-  assert(ratios.size() == values.size() &&
+  OZZ_ASSERT(ratios.size() == values.size() &&
          track->steps().size() * 8 >= values.size());
 
   if (ratios.size() == 0) {  // Default (empty) track returns identity.
@@ -66,7 +65,7 @@ bool TrackSamplingJob<_Track>::Run() const {
   } else {
     // Search for the first key frame with a ratio value greater than input
     // ratio. Our ratio is between this one and the previous one.
-    const float* ptk1 = std::upper_bound(ratios.begin(), ratios.end(), ratio);
+    const float* ptk1 = ozz::upper_bound(ratios.begin(), ratios.end(), ratio);
 
     // Deduce keys indices.
     const size_t id1 = ptk1 - ratios.begin();
@@ -79,7 +78,7 @@ bool TrackSamplingJob<_Track>::Run() const {
       // Lerp relevant keys.
       const float tk0 = ratios[id0];
       const float tk1 = ratios[id1];
-      assert(ratio >= tk0 && ratio < tk1 && tk0 != tk1);
+      OZZ_ASSERT(ratio >= tk0 && ratio < tk1 && tk0 != tk1);
       const float alpha = (ratio - tk0) / (tk1 - tk0);
       const ValueType& vk0 = values[id0];
       const ValueType& vk1 = values[id1];

@@ -37,11 +37,35 @@
 #endif  // __cplusplus
 
 #include <stdint.h>
+#include <stddef.h>
 
-#include <cassert>
-#include <cstddef>
+// [junkyard] ozz is built on top of Junkyard Core (extern/junkyard/Core).
+// Base.h brings Junkyard's portable macros, ASSERT, memory interface, etc.
+#include "Core/Base.h"
 
 #include "ozz/base/export.h"
+
+// [junkyard] Assertions are redirected to Junkyard's ASSERT, which is enabled
+// with CONFIG_ENABLE_ASSERT (defaults to _DEBUG/DEBUG builds).
+// Upstream ozz uses the standard assert macro, every call site is renamed to
+// OZZ_ASSERT so that <cassert> is never needed.
+// It's an expression (like standard assert) rather than Junkyard's
+// do/if/while statement, so that OZZ_ASSERT(false && "msg") doesn't trigger
+// "conditional expression is constant" warnings. It goes through Junkyard
+// Assert::DebugMessage/RunFailCallback and DEBUG_BREAK, like ASSERT does.
+#if CONFIG_ENABLE_ASSERT
+#define OZZ_ASSERT(_expr)                                                   \
+  ((void)((!!(_expr)) ||                                                    \
+          (::Assert::DebugMessage("%s(%d): %s", __FILE__, __LINE__, #_expr), \
+           ::Assert::RunFailCallback(), DEBUG_BREAK(), 0)))
+#else
+#define OZZ_ASSERT(_expr) ((void)0)
+#endif
+
+// [junkyard] Debug-only code follows Junkyard's assertion config rather than
+// NDEBUG, so variables only used inside OZZ_ASSERT always exist when asserts
+// are compiled in (ie: ReleaseDev builds with CONFIG_ENABLE_ASSERT=1).
+#define OZZ_DEBUG_ENABLED CONFIG_ENABLE_ASSERT
 
 namespace ozz {
 
@@ -74,13 +98,13 @@ typedef uint8_t byte;
 #define OZZ_RESTRICT __restrict
 
 // Defines macro to help with DEBUG/NDEBUG syntax.
-#if defined(NDEBUG)
+#if !OZZ_DEBUG_ENABLED
 #define OZZ_IF_DEBUG(...)
 #define OZZ_IF_NDEBUG(...) __VA_ARGS__
-#else  // NDEBUG
+#else  // OZZ_DEBUG_ENABLED
 #define OZZ_IF_DEBUG(...) __VA_ARGS__
 #define OZZ_IF_NDEBUG(...)
-#endif  // NDEBUG
+#endif  // OZZ_DEBUG_ENABLED
 
 // Case sensitive wildcard string matching:
 // - a ? sign matches any character, except an empty string.

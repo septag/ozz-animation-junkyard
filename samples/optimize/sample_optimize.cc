@@ -25,7 +25,7 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <algorithm>
+#include "ozz/base/algorithm.h"
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -50,6 +50,8 @@
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/base/memory/unique_ptr.h"
 #include "ozz/options/options.h"
+#include "ozz/base/cmath.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton and animation file can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton, "Path to the runtime skeleton file.",
@@ -99,7 +101,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
       ozz::math::SoaTransform* locals_diff = locals_diff_.data();
       for (; rest_pose < rest_poses.end();
            ++locals_raw, ++locals_rt, ++locals_diff, ++rest_pose) {
-        assert(locals_raw < array_end(locals_raw_) &&
+        OZZ_ASSERT(locals_raw < array_end(locals_raw_) &&
                locals_rt < array_end(locals_rt_) &&
                locals_diff < array_end(locals_diff_) &&
                rest_pose < rest_poses.end());
@@ -152,10 +154,10 @@ class OptimizeSampleApplication : public ozz::sample::Application {
           models_rt_[i].cols[3] - models_raw_[i].cols[3]));
     }
 
-    std::sort(errors_sq, errors_sq + models_rt_.size());
-    error_record_med_.Push(std::sqrt(errors_sq[num_joints / 2]) * 1000.f);
-    error_record_max_.Push(std::sqrt(errors_sq[num_joints - 1]) * 1000.f);
-    joint_error_record_.Push(std::sqrt(errors_sq[joint_]) * 1000.f);
+    ozz::sort(errors_sq, errors_sq + models_rt_.size());
+    error_record_med_.Push(ozz::sqrt(errors_sq[num_joints / 2]) * 1000.f);
+    error_record_max_.Push(ozz::sqrt(errors_sq[num_joints - 1]) * 1000.f);
+    joint_error_record_.Push(ozz::sqrt(errors_sq[joint_]) * 1000.f);
 
     return true;
   }
@@ -164,7 +166,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
       const ozz::animation::offline::RawAnimation& _animation, float _time,
       ozz::span<ozz::math::SoaTransform> _locals) {
     // Ensure output is big enough.
-    assert(_locals.size() * 4 == locals_raw_aos_.size() &&
+    OZZ_ASSERT(_locals.size() * 4 == locals_raw_aos_.size() &&
            _locals.size() * 4 >= _animation.tracks.size());
 
     // Samples raw animation in AoS format.
@@ -205,7 +207,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
       case eAbsoluteError:
         return make_span(models_diff_);
       default: {
-        assert(false && "Invalid display mode");
+        OZZ_ASSERT(false && "Invalid display mode");
         return make_span(models_rt_);
       }
     }
@@ -247,7 +249,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
 
     // Finds the joint where the object should be attached.
     for (int i = 0; i < num_joints; i++) {
-      if (std::strstr(skeleton_.joint_names()[i], "L Finger2Nub")) {
+      if (strstr(skeleton_.joint_names()[i], "L Finger2Nub")) {
         joint_ = i;
         break;
       }
@@ -293,12 +295,12 @@ class OptimizeSampleApplication : public ozz::sample::Application {
       if (open) {
         rebuild |= _im_gui->DoCheckBox("Enable optimizations", &optimize_);
 
-        std::snprintf(label, sizeof(label), "Tolerance: %0.2f mm",
+        snprintf(label, sizeof(label), "Tolerance: %0.2f mm",
                       setting_.tolerance * 1000);
         rebuild |= _im_gui->DoSlider(label, 0.f, .1f, &setting_.tolerance, .5f,
                                      optimize_);
 
-        std::snprintf(label, sizeof(label), "Distance: %0.2f mm",
+        snprintf(label, sizeof(label), "Distance: %0.2f mm",
                       setting_.distance * 1000);
         rebuild |= _im_gui->DoSlider(label, 0.f, 1.f, &setting_.distance, .5f,
                                      optimize_);
@@ -306,18 +308,18 @@ class OptimizeSampleApplication : public ozz::sample::Application {
         rebuild |= _im_gui->DoCheckBox("Enable joint setting",
                                        &joint_setting_enable_, optimize_);
 
-        std::snprintf(label, sizeof(label), "%s (%d)",
+        snprintf(label, sizeof(label), "%s (%d)",
                       skeleton_.joint_names()[joint_], joint_);
         rebuild |=
             _im_gui->DoSlider(label, 0, skeleton_.num_joints() - 1, &joint_,
                               1.f, joint_setting_enable_ && optimize_);
 
-        std::snprintf(label, sizeof(label), "Tolerance: %0.2f mm",
+        snprintf(label, sizeof(label), "Tolerance: %0.2f mm",
                       joint_setting_.tolerance * 1000);
         rebuild |= _im_gui->DoSlider(label, 0.f, .1f, &joint_setting_.tolerance,
                                      .5f, joint_setting_enable_ && optimize_);
 
-        std::snprintf(label, sizeof(label), "Distance: %0.2f mm",
+        snprintf(label, sizeof(label), "Distance: %0.2f mm",
                       joint_setting_.distance * 1000);
         rebuild |= _im_gui->DoSlider(label, 0.f, 1.f, &joint_setting_.distance,
                                      .5f, joint_setting_enable_ && optimize_);
@@ -329,7 +331,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
       if (open) {
         rebuild |= _im_gui->DoCheckBox("Enable iframes", &enable_iframes_);
 
-        std::snprintf(label, sizeof(label), "Iframe interval: %0.2f s",
+        snprintf(label, sizeof(label), "Iframe interval: %0.2f s",
                       iframe_interval_);
         rebuild |= _im_gui->DoSlider(label, .1f, 20.f, &iframe_interval_, .5f,
                                      enable_iframes_);
@@ -351,17 +353,17 @@ class OptimizeSampleApplication : public ozz::sample::Application {
       static bool open = true;
       ozz::sample::ImGui::OpenClose ocb(_im_gui, "Memory size", &open);
       if (open) {
-        std::snprintf(label, sizeof(label), "Original: %dKB",
+        snprintf(label, sizeof(label), "Original: %dKB",
                       static_cast<int>(raw_animation_.size() >> 10));
         _im_gui->DoLabel(label);
 
-        std::snprintf(label, sizeof(label), "Optimized: %dKB (%.1f:1)",
+        snprintf(label, sizeof(label), "Optimized: %dKB (%.1f:1)",
                       static_cast<int>(raw_optimized_animation_.size() >> 10),
                       static_cast<float>(raw_animation_.size()) /
                           raw_optimized_animation_.size());
         _im_gui->DoLabel(label);
 
-        std::snprintf(
+        snprintf(
             label, sizeof(label), "Compressed: %dKB (%.1f:1)",
             static_cast<int>(animation_rt_->size() >> 10),
             static_cast<float>(raw_animation_.size()) / animation_rt_->size());
@@ -388,7 +390,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
                                              &error_open);
       if (error_open) {
         {
-          std::snprintf(label, sizeof(label), "Median error: %.2fmm",
+          snprintf(label, sizeof(label), "Median error: %.2fmm",
                         *error_record_med_.cursor());
           const ozz::sample::Record::Statistics error_stats =
               error_record_med_.GetStatistics();
@@ -398,7 +400,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
                            error_record_med_.record_end());
         }
         {
-          std::snprintf(label, sizeof(label), "Maximum error: %.2fmm",
+          snprintf(label, sizeof(label), "Maximum error: %.2fmm",
                         *error_record_max_.cursor());
           const ozz::sample::Record::Statistics error_stats =
               error_record_max_.GetStatistics();
@@ -408,7 +410,7 @@ class OptimizeSampleApplication : public ozz::sample::Application {
                            error_record_max_.record_end());
         }
         {
-          std::snprintf(label, sizeof(label), "Joint %d error: %.2fmm", joint_,
+          snprintf(label, sizeof(label), "Joint %d error: %.2fmm", joint_,
                         *joint_error_record_.cursor());
           const ozz::sample::Record::Statistics error_stats =
               joint_error_record_.GetStatistics();

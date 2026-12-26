@@ -28,7 +28,7 @@
 #ifndef OZZ_OZZ_BASE_MATHS_BOX_H_
 #define OZZ_OZZ_BASE_MATHS_BOX_H_
 
-#include <cstddef>
+#include <stddef.h>
 
 #include "ozz/base/maths/vec_float.h"
 

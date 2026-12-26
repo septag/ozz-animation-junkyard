@@ -29,9 +29,8 @@
 
 #include "framework/application.h"
 
-#include <cassert>
-#include <cstdlib>
-#include <cstring>
+#include <stdlib.h>
+#include <string.h>
 
 #ifdef __APPLE__
 #include <unistd.h>
@@ -54,6 +53,7 @@
 #include "ozz/base/maths/box.h"
 #include "ozz/base/memory/allocator.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/string.h"
 
 OZZ_OPTIONS_DECLARE_INT(
     max_idle_loops,
@@ -100,7 +100,7 @@ Application::Application()
   for (int i = 1; i < kNumPresets; ++i) {
     const Resolution& preset_m1 = resolution_presets[i - 1];
     const Resolution& preset = resolution_presets[i];
-    assert(preset.width > preset_m1.width || preset.height > preset_m1.height);
+    OZZ_ASSERT(preset.width > preset_m1.width || preset.height > preset_m1.height);
   }
 #endif  //  NDEBUG
 }
@@ -111,10 +111,10 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
                      const char* _title) {
   // Starting application
   log::Out() << "Starting sample \"" << _title << "\" version \"" << _version
-             << "\"" << std::endl;
+             << "\"" << ozz::log::endl;
   log::Out() << "Ozz libraries were built with \""
              << math::SimdImplementationName() << "\" SIMD math implementation."
-             << std::endl;
+             << ozz::log::endl;
 
   // Parse command line arguments.
   const char* usage =
@@ -146,7 +146,7 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
   if (OPTIONS_render) {
     auto error_callback = [](int error, const char* description) {
       ozz::log::Err() << "GLFW error " << error << ": " << description
-                      << std::endl;
+                      << ozz::log::endl;
     };
     glfwSetErrorCallback(error_callback);
 
@@ -163,6 +163,10 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
     glfwWindowHint(GLFW_SAMPLES, 4);
 
+    // [junkyard] High-dpi: window size is expressed in gui units, and scaled
+    // to monitor content scale (Windows/X11, no effect on macOS).
+    glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
+
 #ifndef NDEBUG
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
 #endif  // NDEBUG
@@ -177,7 +181,7 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
     if (!window_) {
       log::Err() << "Failed to open OpenGL window. Required OpenGL version is "
                  << gl_version_major << "." << gl_version_minor << "."
-                 << std::endl;
+                 << ozz::log::endl;
       success = false;
     } else {
       // So appllication can access window from static callbacks.
@@ -185,7 +189,7 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
       glfwMakeContextCurrent(window_);
 
       log::Out() << "Successfully opened OpenGL window version \""
-                 << glGetString(GL_VERSION) << "\"." << std::endl;
+                 << glGetString(GL_VERSION) << "\"." << ozz::log::endl;
 
       // Allocates and initializes camera
       camera_ = make_unique<internal::Camera>();
@@ -208,6 +212,11 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
         glfwSwapInterval(vertical_sync_ ? swap_interval_ : 0);
         glfwSetWindowSizeCallback(window_, ResizeCbk);
         glfwSetFramebufferSizeCallback(window_, ResizeCbk);
+        // [junkyard] Content scale changes when moving to another monitor.
+        glfwSetWindowContentScaleCallback(
+            window_, [](GLFWwindow* _window, float, float) {
+              ResizeCbk(_window, 0, 0);
+            });
         glfwSetWindowCloseCallback(window_, CloseCbk);
 
 #ifdef __EMSCRIPTEN__
@@ -243,7 +252,7 @@ int Application::Run(int _argc, const char** _argv, const char* _version,
 
   // Notifies that an error occurred.
   if (!success) {
-    log::Err() << "An error occurred during sample execution." << std::endl;
+    log::Err() << "An error occurred during sample execution." << ozz::log::endl;
   }
 
   return success ? EXIT_SUCCESS : EXIT_FAILURE;
@@ -342,7 +351,7 @@ bool Application::Loop() {
 }
 
 bool Application::Display() {
-  assert(OPTIONS_render);
+  OZZ_ASSERT(OPTIONS_render);
 
   bool success = true;
 
@@ -467,14 +476,18 @@ bool Application::Gui() {
 
   // Finds gui area.
   const float kGuiMargin = 2.f;
-  ozz::math::RectInt window_rect{0, 0, window_size_.width, window_size_.height};
+  // [junkyard] High-dpi: gui area and cursor are expressed in gui units, the
+  // ones 2D projection expects (see GuiScale()).
+  const Resolution gui_size = GuiSize();
+  const math::Float2 gui_scale = GuiScale();
+  ozz::math::RectInt window_rect{0, 0, gui_size.width, gui_size.height};
 
   // Fills ImGui's input structure.
   internal::ImGuiImpl::Inputs input;
   double mouse_dx, mouse_dy;
   glfwGetCursorPos(window_, &mouse_dx, &mouse_dy);
-  input.mouse_x = static_cast<int>(mouse_dx);
-  const int mouse_y = static_cast<int>(mouse_dy);
+  input.mouse_x = static_cast<int>(mouse_dx / gui_scale.x);
+  const int mouse_y = static_cast<int>(mouse_dy / gui_scale.y);
   input.mouse_y = window_rect.height - mouse_y;
   input.lmb_pressed =
       glfwGetMouseButton(window_, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
@@ -547,12 +560,12 @@ bool Application::FrameworkGui() {
     if (open) {
       {  // FPS
         Record::Statistics statistics = fps_->GetStatistics();
-        std::snprintf(label, sizeof(label), "FPS: %.0f",
+        snprintf(label, sizeof(label), "FPS: %.0f",
                       statistics.mean == 0.f ? 0.f : 1000.f / statistics.mean);
         static bool fps_open = false;
         ImGui::OpenClose stats(im_gui, label, &fps_open);
         if (fps_open) {
-          std::snprintf(label, sizeof(label), "Frame: %.2f ms",
+          snprintf(label, sizeof(label), "Frame: %.2f ms",
                         statistics.mean);
           im_gui->DoGraph(label, 0.f, statistics.max, statistics.latest,
                           fps_->cursor(), fps_->record_begin(),
@@ -561,7 +574,7 @@ bool Application::FrameworkGui() {
       }
       {  // Update time
         Record::Statistics statistics = update_time_->GetStatistics();
-        std::snprintf(label, sizeof(label), "Update: %.2f ms", statistics.mean);
+        snprintf(label, sizeof(label), "Update: %.2f ms", statistics.mean);
         static bool update_open = true;  // This is the most relevant for ozz.
         ImGui::OpenClose stats(im_gui, label, &update_open);
         if (update_open) {
@@ -572,7 +585,7 @@ bool Application::FrameworkGui() {
       }
       {  // Render time
         Record::Statistics statistics = render_time_->GetStatistics();
-        std::snprintf(label, sizeof(label), "Render: %.2f ms", statistics.mean);
+        snprintf(label, sizeof(label), "Render: %.2f ms", statistics.mean);
         static bool render_open = false;
         ImGui::OpenClose stats(im_gui, label, &render_open);
         if (render_open) {
@@ -591,13 +604,13 @@ bool Application::FrameworkGui() {
       im_gui->DoButton("Freeze", true, &freeze_);
       im_gui->DoCheckBox("Fix update rate", &fix_update_rate, true);
       if (!fix_update_rate) {
-        std::snprintf(label, sizeof(label), "Time factor: %.2f", time_factor_);
+        snprintf(label, sizeof(label), "Time factor: %.2f", time_factor_);
         im_gui->DoSlider(label, -5.f, 5.f, &time_factor_);
         if (im_gui->DoButton("Reset time factor", time_factor_ != 1.f)) {
           time_factor_ = 1.f;
         }
       } else {
-        std::snprintf(label, sizeof(label), "Update rate: %.0f fps",
+        snprintf(label, sizeof(label), "Update rate: %.0f fps",
                       fixed_update_rate);
         im_gui->DoSlider(label, 1.f, 200.f, &fixed_update_rate, .5f, true);
         if (im_gui->DoButton("Reset update rate", fixed_update_rate != 60.f)) {
@@ -624,7 +637,7 @@ bool Application::FrameworkGui() {
       }
       // Vertical sync & swap interval
       bool changed = im_gui->DoCheckBox("Vertical sync", &vertical_sync_);
-      std::snprintf(label, sizeof(label), "Swap interval: %d", swap_interval_);
+      snprintf(label, sizeof(label), "Swap interval: %d", swap_interval_);
       changed |=
           im_gui->DoSlider(label, 1, 4, &swap_interval_, 1.f, vertical_sync_);
       if (changed) {
@@ -636,24 +649,29 @@ bool Application::FrameworkGui() {
     }
 
     // Searches for matching resolution settings.
+    // [junkyard] High-dpi: presets are in gui units.
+    const Resolution gui_size = GuiSize();
     int preset_lookup = 0;
     for (; preset_lookup < kNumPresets - 1; ++preset_lookup) {
       const Resolution& preset = resolution_presets[preset_lookup];
-      if (preset.width > window_size_.width) {
+      if (preset.width > gui_size.width) {
         break;
-      } else if (preset.width == window_size_.width) {
-        if (preset.height >= window_size_.height) {
+      } else if (preset.width == gui_size.width) {
+        if (preset.height >= gui_size.height) {
           break;
         }
       }
     }
 
-    std::snprintf(label, sizeof(label), "Resolution: %dx%d", window_size_.width,
-                  window_size_.height);
+    snprintf(label, sizeof(label), "Resolution: %dx%d", gui_size.width,
+                  gui_size.height);
     if (im_gui->DoSlider(label, 0, kNumPresets - 1, &preset_lookup)) {
       // Resolution changed.
-      window_size_ = resolution_presets[preset_lookup];
-      glfwSetWindowSize(window_, window_size_.width, window_size_.height);
+      const Resolution& preset = resolution_presets[preset_lookup];
+      const math::Float2 gui_scale = GuiScale();
+      glfwSetWindowSize(window_,
+                        static_cast<int>(preset.width * gui_scale.x + .5f),
+                        static_cast<int>(preset.height * gui_scale.y + .5f));
     }
   }
 
@@ -704,14 +722,35 @@ math::Float2 Application::WorldToScreen(const math::Float3& _world) const {
       (camera_->projection() * camera_->view()) *
       math::simd_float4::Load(_world.x, _world.y, _world.z, 1.f);
 
+  // [junkyard] High-dpi: screen position is in gui units.
+  const Resolution gui_size = GuiSize();
   const math::SimdFloat4 resolution = math::simd_float4::FromInt(
-      math::simd_int4::Load(window_size_.width, window_size_.height, 0, 0));
+      math::simd_int4::Load(gui_size.width, gui_size.height, 0, 0));
   const ozz::math::SimdFloat4 screen =
       resolution * ((ndc / math::SplatW(ndc)) + math::simd_float4::one()) /
       math::simd_float4::Load1(2.f);
   math::Float2 ret;
   math::Store2PtrU(screen, &ret.x);
   return ret;
+}
+
+math::Float2 Application::GuiScale() const {
+  // Handles minimized windows, and the time before the first Resize().
+  if (window_size_.width <= 0 || window_size_.height <= 0 ||
+      framebuffer_size_.width <= 0 || framebuffer_size_.height <= 0 ||
+      content_scale_.x <= 0.f || content_scale_.y <= 0.f) {
+    return math::Float2::one();
+  }
+  // content scale / (framebuffer pixels / window coordinates).
+  return math::Float2(
+      content_scale_.x * window_size_.width / framebuffer_size_.width,
+      content_scale_.y * window_size_.height / framebuffer_size_.height);
+}
+
+Resolution Application::GuiSize() const {
+  const math::Float2 scale = GuiScale();
+  return {static_cast<int>(window_size_.width / scale.x + .5f),
+          static_cast<int>(window_size_.height / scale.y + .5f)};
 }
 
 /*static*/ void Application::ResizeCbk(GLFWwindow* _window, int, int) {
@@ -736,7 +775,7 @@ void Application::Resize() {
                   << window_size_.height << ", " << framebuffer_size_.width
                   << "x" << framebuffer_size_.height << ", " <<
   content_scale_.x
-                  << "x" << content_scale_.y << std::endl;
+                  << "x" << content_scale_.y << ozz::log::endl;
   */
 
   // Uses the full viewport.

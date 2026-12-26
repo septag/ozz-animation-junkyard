@@ -65,7 +65,7 @@ struct JsonEnum {
 
   static const char* GetEnumName(_Enum _enum) {
     const EnumNames enums = _Type::GetNames();
-    assert(static_cast<size_t>(_enum) < enums.count);
+    OZZ_ASSERT(static_cast<size_t>(_enum) < enums.count);
     return enums.names[static_cast<size_t>(_enum)];
   }
 

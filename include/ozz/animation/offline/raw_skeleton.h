@@ -29,7 +29,7 @@
 #define OZZ_OZZ_ANIMATION_OFFLINE_RAW_SKELETON_H_
 
 #include "ozz/animation/offline/export.h"
-#include "ozz/base/containers/string.h"
+#include "ozz/base/containers/fixed_string.h"
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/io/archive_traits.h"
 #include "ozz/base/maths/transform.h"
@@ -43,7 +43,7 @@ namespace offline {
 // define the offline skeleton object that can be converted to the runtime
 // skeleton using the SkeletonBuilder. This skeleton structure exposes joints'
 // hierarchy. A joint is defined with a name, a transformation (its rest_pose
-// pose), and its children. Children are exposed as a public std::vector of
+// pose), and its children. Children are exposed as a public ozz::vector of
 // joints. This same type is used for skeleton roots, also exposed from the
 // public API. The public API exposed through std:vector's of joints can be used
 // freely with the only restriction that the total number of joints does not
@@ -64,7 +64,8 @@ struct OZZ_ANIMOFFLINE_DLL RawSkeleton {
     Children children;
 
     // The name of the joint.
-    ozz::string name;
+    // [junkyard] Fixed capacity name (OZZ_MAX_NAME_LENGTH), no allocation.
+    ozz::name_string name;
 
     // Joint rest pose transformation in local space.
     math::Transform transform;

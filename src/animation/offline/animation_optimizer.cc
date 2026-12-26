@@ -27,9 +27,8 @@
 
 #include "ozz/animation/offline/animation_optimizer.h"
 
-#include <cassert>
-#include <cstddef>
-#include <functional>
+#include <stddef.h>
+#include "ozz/base/utility.h"
 
 // Internal include file
 #define OZZ_INCLUDE_PRIVATE_HEADER  // Allows to include private headers.
@@ -42,6 +41,7 @@
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/maths/math_constant.h"
 #include "ozz/base/maths/math_ex.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace animation {
@@ -66,18 +66,19 @@ struct HierarchyBuilder {
       : specs(_animation->tracks.size()),
         animation(_animation),
         optimizer(_optimizer) {
-    assert(_animation->num_tracks() == _skeleton->num_joints());
+    OZZ_ASSERT(_animation->num_tracks() == _skeleton->num_joints());
 
     // Computes hierarchical scale, iterating skeleton forward (root to
     // leaf).
-    IterateJointsDF(*_skeleton,
-                    std::bind(&HierarchyBuilder::ComputeScaleForward, this,
-                              std::placeholders::_1, std::placeholders::_2));
+    // [junkyard] std::bind replaced by a lambda.
+    IterateJointsDF(*_skeleton, [this](int _joint, int _parent) {
+      ComputeScaleForward(_joint, _parent);
+    });
 
     // Computes hierarchical length, iterating skeleton backward (leaf to root).
-    IterateJointsDFReverse(
-        *_skeleton, std::bind(&HierarchyBuilder::ComputeLengthBackward, this,
-                              std::placeholders::_1, std::placeholders::_2));
+    IterateJointsDFReverse(*_skeleton, [this](int _joint, int _parent) {
+      ComputeLengthBackward(_joint, _parent);
+    });
   }
 
   struct Spec {
@@ -101,7 +102,7 @@ struct HierarchyBuilder {
       for (size_t j = 0; j < track.scales.size(); ++j) {
         const math::Float3& scale = track.scales[j].value;
         const float max_element = math::Max(
-            math::Max(std::abs(scale.x), std::abs(scale.y)), std::abs(scale.z));
+            math::Max(ozz::abs(scale.x), ozz::abs(scale.y)), ozz::abs(scale.z));
         max_scale = math::Max(max_scale, max_element);
       }
     } else {
@@ -137,7 +138,7 @@ struct HierarchyBuilder {
       max_length_sq =
           math::Max(max_length_sq, LengthSqr(track.translations[j].value));
     }
-    const float max_length = std::sqrt(max_length_sq);
+    const float max_length = ozz::sqrt(max_length_sq);
 
     const Spec& joint_spec = specs[_joint];
     Spec& parent_spec = specs[_parent];
@@ -170,7 +171,7 @@ class PositionAdapter {
       const RawAnimation::TranslationKey& _right,
       const RawAnimation::TranslationKey& _ref) const {
     const float alpha = (_ref.time - _left.time) / (_right.time - _left.time);
-    assert(alpha >= 0.f && alpha <= 1.f);
+    OZZ_ASSERT(alpha >= 0.f && alpha <= 1.f);
     const RawAnimation::TranslationKey key = {
         _ref.time, LerpTranslation(_left.value, _right.value, alpha)};
     return key;
@@ -195,7 +196,7 @@ class RotationAdapter {
                                  const RawAnimation::RotationKey& _right,
                                  const RawAnimation::RotationKey& _ref) const {
     const float alpha = (_ref.time - _left.time) / (_right.time - _left.time);
-    assert(alpha >= 0.f && alpha <= 1.f);
+    OZZ_ASSERT(alpha >= 0.f && alpha <= 1.f);
     const RawAnimation::RotationKey key = {
         _ref.time, LerpRotation(_left.value, _right.value, alpha)};
     return key;
@@ -206,7 +207,7 @@ class RotationAdapter {
     // cos_half_angle is w component of a-1 * b.
     const float cos_half_angle = Dot(_left, _right);
     const float sine_half_angle =
-        std::sqrt(1.f - math::Min(1.f, cos_half_angle * cos_half_angle));
+        ozz::sqrt(1.f - math::Min(1.f, cos_half_angle * cos_half_angle));
     // Deduces distance between 2 points on a circle with radius and a given
     // angle. Using half angle helps as it allows to have a right-angle
     // triangle.
@@ -229,7 +230,7 @@ class ScaleAdapter {
                               const RawAnimation::ScaleKey& _right,
                               const RawAnimation::ScaleKey& _ref) const {
     const float alpha = (_ref.time - _left.time) / (_right.time - _left.time);
-    assert(alpha >= 0.f && alpha <= 1.f);
+    OZZ_ASSERT(alpha >= 0.f && alpha <= 1.f);
     const RawAnimation::ScaleKey key = {
         _ref.time, LerpScale(_left.value, _right.value, alpha)};
     return key;

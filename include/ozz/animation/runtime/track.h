@@ -34,6 +34,7 @@
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/base/platform.h"
 #include "ozz/base/span.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace animation {
@@ -126,7 +127,7 @@ struct TrackPolicy {
 // Specialization for float policy.
 template <>
 inline float TrackPolicy<float>::Distance(const float& _a, const float& _b) {
-  return std::abs(_a - _b);
+  return ozz::abs(_a - _b);
 }
 
 // Specialization for quaternions policy.
@@ -145,7 +146,7 @@ inline float TrackPolicy<math::Quaternion>::Distance(
       _a.x * _b.x + _a.y * _b.y + _a.z * _b.z + _a.w * _b.w;
   // Return value is 1 - half cosine, so the closer the quaternions, the closer
   // to 0.
-  return 1.f - math::Min(1.f, std::abs(cos_half_angle));
+  return 1.f - math::Min(1.f, ozz::abs(cos_half_angle));
 }
 template <>
 inline math::Quaternion TrackPolicy<math::Quaternion>::identity() {

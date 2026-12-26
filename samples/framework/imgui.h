@@ -30,7 +30,8 @@
 
 #include <ozz/base/containers/array.h>
 
-#include <cstdio>
+#include <stdio.h>
+#include "ozz/base/containers/array.h"
 
 namespace ozz {
 namespace math {

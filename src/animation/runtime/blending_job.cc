@@ -27,8 +27,7 @@
 
 #include "ozz/animation/runtime/blending_job.h"
 
-#include <cassert>
-#include <cstddef>
+#include <stddef.h>
 
 #include "ozz/animation/runtime/skeleton.h"
 #include "ozz/base/maths/math_ex.h"
@@ -166,8 +165,8 @@ struct ProcessArgs {
         num_partial_passes(0),
         accumulated_weight(0.f) {
     // The range of all buffers has already been validated.
-    assert(job.output.size() >= num_soa_joints);
-    assert(OZZ_ARRAY_SIZE(accumulated_weights) >= num_soa_joints);
+    OZZ_ASSERT(job.output.size() >= num_soa_joints);
+    OZZ_ASSERT(OZZ_ARRAY_SIZE(accumulated_weights) >= num_soa_joints);
   }
 
   // Allocates enough space to store a accumulated weights per-joint.
@@ -205,13 +204,13 @@ struct ProcessArgs {
 
 // Blends all layers of the job to its output.
 void BlendLayers(ProcessArgs* _args) {
-  assert(_args);
+  OZZ_ASSERT(_args);
 
   // Iterates through all layers and blend them to the output.
   for (const BlendingJob::Layer& layer : _args->job.layers) {
     // Asserts buffer sizes, which must never fail as it has been validated.
-    assert(layer.transform.size() >= _args->num_soa_joints);
-    assert(layer.joint_weights.empty() ||
+    OZZ_ASSERT(layer.transform.size() >= _args->num_soa_joints);
+    OZZ_ASSERT(layer.joint_weights.empty() ||
            (layer.joint_weights.size() >= _args->num_soa_joints));
 
     // Skip irrelevant layers.
@@ -275,10 +274,10 @@ void BlendLayers(ProcessArgs* _args) {
 // Blends rest pose to the output if accumulated weight is less than the
 // threshold value.
 void BlendRestPose(ProcessArgs* _args) {
-  assert(_args);
+  OZZ_ASSERT(_args);
 
   // Asserts buffer sizes, which must never fail as it has been validated.
-  assert(_args->job.rest_pose.size() >= _args->num_soa_joints);
+  OZZ_ASSERT(_args->job.rest_pose.size() >= _args->num_soa_joints);
 
   if (_args->num_partial_passes == 0) {
     // No partial blending pass detected, threshold can be tested globally.
@@ -313,7 +312,7 @@ void BlendRestPose(ProcessArgs* _args) {
         math::simd_float4::Load1(_args->job.threshold);
 
     // There's been at least 1 pass as num_partial_passes != 0.
-    assert(_args->num_passes != 0);
+    OZZ_ASSERT(_args->num_passes != 0);
 
     for (size_t i = 0; i < _args->num_soa_joints; ++i) {
       const math::SoaTransform& src = _args->job.rest_pose[i];
@@ -332,7 +331,7 @@ void BlendRestPose(ProcessArgs* _args) {
 // Translations and scales are already normalized because weights were
 // pre-multiplied by the normalization ratio.
 void Normalize(ProcessArgs* _args) {
-  assert(_args);
+  OZZ_ASSERT(_args);
 
   if (_args->num_partial_passes == 0) {
     // Normalization of a non-partial blending requires to apply the same
@@ -360,13 +359,13 @@ void Normalize(ProcessArgs* _args) {
 
 // Process additive blending pass.
 void AddLayers(ProcessArgs* _args) {
-  assert(_args);
+  OZZ_ASSERT(_args);
 
   // Iterates through all layers and blend them to the output.
   for (const BlendingJob::Layer& layer : _args->job.additive_layers) {
     // Asserts buffer sizes, which must never fail as it has been validated.
-    assert(layer.transform.size() >= _args->num_soa_joints);
-    assert(layer.joint_weights.empty() ||
+    OZZ_ASSERT(layer.transform.size() >= _args->num_soa_joints);
+    OZZ_ASSERT(layer.joint_weights.empty() ||
            (layer.joint_weights.size() >= _args->num_soa_joints));
 
     // Prepares constants.

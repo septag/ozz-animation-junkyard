@@ -27,7 +27,6 @@
 
 #include "ozz/base/maths/math_archive.h"
 
-#include <cassert>
 
 #include "ozz/base/io/archive.h"
 #include "ozz/base/maths/box.h"

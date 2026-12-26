@@ -30,7 +30,8 @@
 
 #include "ozz/animation/runtime/animation.h"
 
-#include <cstdlib>
+#include <stdlib.h>
+#include "ozz/base/memory/unique_ptr.h"
 
 // Code for ozz-animation HowTo: "How to write a custon animation importer?"
 

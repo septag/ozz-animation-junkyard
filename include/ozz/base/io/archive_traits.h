@@ -32,7 +32,7 @@
 // tag... See archive.h for more details.
 
 #include <stdint.h>
-#include <cstddef>
+#include <stddef.h>
 
 namespace ozz {
 namespace io {

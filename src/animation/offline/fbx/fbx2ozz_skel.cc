@@ -49,7 +49,7 @@ bool Fbx2OzzImporter::Import(ozz::animation::offline::RawSkeleton* _skeleton,
 
   if (!ozz::animation::offline::fbx::ExtractSkeleton(*scene_loader_, _types,
                                                      _skeleton)) {
-    ozz::log::Err() << "Fbx skeleton extraction failed." << std::endl;
+    ozz::log::Err() << "Fbx skeleton extraction failed." << ozz::log::endl;
     return false;
   }
 

@@ -25,10 +25,10 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
+#include "ozz/base/cmath.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -47,6 +47,8 @@
 #include "ozz/base/maths/simd_math.h"
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
+#include "ozz/base/containers/vector.h"
+#include "ozz/base/memory/unique_ptr.h"
 
 using ozz::animation::offline::RawAnimation;
 using ozz::animation::offline::RawSkeleton;
@@ -148,7 +150,7 @@ class MillipedeSampleApplication : public ozz::sample::Application {
     // Rebuilds all if the number of joints has changed.
     int joints = skeleton_->num_joints();
     char label[64];
-    std::snprintf(label, sizeof(label), "Joints count: %d", joints);
+    snprintf(label, sizeof(label), "Joints count: %d", joints);
 
     // Uses an exponential scale in the slider to maintain enough precision in
     // the lowest values.
@@ -218,7 +220,7 @@ class MillipedeSampleApplication : public ozz::sample::Application {
     char number[16];
     for (int i = 0; i < slice_count_; ++i) {
       // Format joint number.
-      std::snprintf(number, sizeof(number), "%d", i);
+      snprintf(number, sizeof(number), "%d", i);
 
       root->children.resize(3);
 
@@ -295,10 +297,10 @@ class MillipedeSampleApplication : public ozz::sample::Application {
 
         // Copy original keys while taking into consideration the spine number
         // as a phase.
-        const int spine_number = std::atoi(joint_name + 2);
+        const int spine_number = atoi(joint_name + 2);
         const float offset =
             kDuration * (slice_count_ - spine_number) / kSpinLoop;
-        const float phase = std::fmod(offset, kDuration);
+        const float phase = ozz::fmod(offset, kDuration);
 
         // Loop to find animation start.
         int i_offset = 0;

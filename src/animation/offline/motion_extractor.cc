@@ -27,7 +27,6 @@
 
 #include "ozz/animation/offline/motion_extractor.h"
 
-#include <cassert>
 
 #include "ozz/animation/offline/raw_animation.h"
 #include "ozz/animation/offline/raw_track.h"
@@ -164,7 +163,7 @@ bool MotionExtractor::operator()(const RawAnimation& _input,
 
   // Extract root motion rotation from the animation, aka bake it.
   if (rotation_settings.bake) {
-    assert(output_track.rotations.size() == _motion_rotation->keyframes.size());
+    OZZ_ASSERT(output_track.rotations.size() == _motion_rotation->keyframes.size());
     for (size_t i = 0; i < output_track.rotations.size(); i++) {
       const auto& motion_q = _motion_rotation->keyframes[i].value;
       auto& joint_q = output_track.rotations[i].value;
@@ -174,7 +173,7 @@ bool MotionExtractor::operator()(const RawAnimation& _input,
 
   // Extract root motion position from the animation, aka bake it.
   if (position_settings.bake) {
-    assert(output_track.translations.size() ==
+    OZZ_ASSERT(output_track.translations.size() ==
            _motion_position->keyframes.size());
     for (size_t i = 0; i < output_track.translations.size(); i++) {
       const auto& motion_p = _motion_position->keyframes[i].value;

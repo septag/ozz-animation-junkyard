@@ -27,6 +27,7 @@
 
 #include "ozz/animation/offline/raw_animation.h"
 #include "ozz/animation/runtime/skeleton.h"
+#include "ozz/base/containers/vector.h"
 
 namespace ozz {
 namespace animation {

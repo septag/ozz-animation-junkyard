@@ -25,7 +25,7 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <limits>
+#include "ozz/base/utility.h"
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -46,6 +46,7 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -261,7 +262,7 @@ class FootIKSampleApplication : public ozz::sample::Application {
   bool UpdatePelvisOffset() {
     pelvis_offset_ = ozz::math::Float3(0.f, 0.f, 0.f);
 
-    float max_dot = -std::numeric_limits<float>::max();
+    float max_dot = -ozz::numeric_limits<float>::max();
     if (pelvis_correction_) {
       for (size_t l = 0; l < kLegsCount; ++l) {
         const LegRayInfo& ray = rays_info_[l];
@@ -543,7 +544,7 @@ class FootIKSampleApplication : public ozz::sample::Application {
         !SetupLeg(skeleton_, kRightJointNames, &legs_setup_[kRight])) {
       ozz::log::Err()
           << "At least a joint wasn't found in the skeleton hierarchy."
-          << std::endl;
+          << ozz::log::endl;
       return false;
     }
 
@@ -558,7 +559,7 @@ class FootIKSampleApplication : public ozz::sample::Application {
       if (num_joints < mesh.highest_joint_index()) {
         ozz::log::Err() << "The provided mesh doesn't match skeleton "
                            "(joint count mismatch)."
-                        << std::endl;
+                        << ozz::log::endl;
         return false;
       }
     }
@@ -578,7 +579,7 @@ class FootIKSampleApplication : public ozz::sample::Application {
     int joints[3] = {0};
     for (int i = 0; i < _skeleton.num_joints() && found != 3; i++) {
       const char* joint_name = _skeleton.joint_names()[i];
-      if (std::strcmp(joint_name, _joint_names[found]) == 0) {
+      if (strcmp(joint_name, _joint_names[found]) == 0) {
         joints[found] = i;
         ++found;
       }

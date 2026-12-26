@@ -29,7 +29,6 @@
 
 #include "immediate.h"
 
-#include <cassert>
 
 #include "camera.h"
 #include "ozz/base/memory/allocator.h"
@@ -44,7 +43,7 @@ GlImmediateRenderer::GlImmediateRenderer(RendererImpl* _renderer)
     : vbo_(0), size_(0), renderer_(_renderer) {}
 
 GlImmediateRenderer::~GlImmediateRenderer() {
-  assert(size_ == 0 && "Immediate rendering still in use.");
+  OZZ_ASSERT(size_ == 0 && "Immediate rendering still in use.");
 
   if (vbo_) {
     GL(DeleteBuffers(1, &vbo_));
@@ -68,7 +67,7 @@ bool GlImmediateRenderer::Initialize() {
 }
 
 void GlImmediateRenderer::Begin() {
-  assert(size_ == 0 && "Immediate rendering already in use.");
+  OZZ_ASSERT(size_ == 0 && "Immediate rendering already in use.");
 }
 
 template <>

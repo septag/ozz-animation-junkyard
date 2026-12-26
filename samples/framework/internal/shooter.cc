@@ -29,8 +29,7 @@
 
 #include "shooter.h"
 
-#include <cassert>
-#include <cstdio>
+#include <stdio.h>
 
 #include "renderer_impl.h"
 
@@ -106,7 +105,7 @@ Shooter::~Shooter() {
     Shot& shot = shots_[i];
     GL(DeleteBuffers(1, &shot.pbo));
 
-    assert(shot.cooldown == 0);  // Must have been processed.
+    OZZ_ASSERT(shot.cooldown == 0);  // Must have been processed.
   }
 }
 
@@ -128,7 +127,7 @@ void Shooter::Resize(int _width, int _height) {
     GL(BindBuffer(GL_PIXEL_PACK_BUFFER, shot.pbo));
     GL(BufferData(GL_PIXEL_PACK_BUFFER, shot.width * shot.height * 4, 0,
                   GL_STREAM_READ));
-    assert(shot.cooldown == 0);  // Must have been processed.
+    OZZ_ASSERT(shot.cooldown == 0);  // Must have been processed.
   }
   GL(BindBuffer(GL_PIXEL_PACK_BUFFER, 0));
 #endif  // __EMSCRIPTEN__
@@ -164,7 +163,7 @@ bool Shooter::Process() {
     const void* pixels = glMapBuffer(GL_PIXEL_PACK_BUFFER, GL_READ_ONLY);
     if (pixels) {
       char filename[16];
-      std::snprintf(filename, sizeof(filename), "%06d.tga", shot_number_++);
+      snprintf(filename, sizeof(filename), "%06d.tga", shot_number_++);
 
       ozz::sample::image::WriteTGA(
           filename, shot.width, shot.height, image_format_,
@@ -189,7 +188,7 @@ bool Shooter::ProcessAll() {
 }
 
 bool Shooter::Capture(int _buffer) {
-  assert(_buffer == GL_FRONT || _buffer == GL_BACK);
+  OZZ_ASSERT(_buffer == GL_FRONT || _buffer == GL_BACK);
 
   // Early out if not supported.
   if (!supported_) {
@@ -201,7 +200,7 @@ bool Shooter::Capture(int _buffer) {
   for (shot = shots_; shot < shots_ + kNumShots && shot->cooldown != 0;
        ++shot) {
   }
-  assert(shot != shots_ + kNumShots);
+  OZZ_ASSERT(shot != shots_ + kNumShots);
 
   // Initializes cooldown.
   shot->cooldown = kInitialCountDown;

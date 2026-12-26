@@ -32,10 +32,10 @@
 #error "This header is private, it cannot be included from public headers."
 #endif  // OZZ_INCLUDE_PRIVATE_HEADER
 
-#include <cassert>
 
 #include "ozz/base/containers/stack.h"
 #include "ozz/base/containers/vector.h"
+#include "ozz/base/utility.h"
 
 namespace ozz {
 namespace animation {
@@ -43,7 +43,7 @@ namespace offline {
 
 // Decimation algorithm based on Ramer-Douglas-Peucker.
 // https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm
-// _Track must have std::vector interface.
+// _Track must have ozz::vector interface.
 // Adapter must have the following interface:
 // struct Adapter {
 //  bool Decimable(const Key&) const;
@@ -58,7 +58,7 @@ _Track Decimate(const _Track& _src, const _Adapter& _adapter,
     output = _src;
   } else {
     // Stack of segments to process.
-    typedef std::pair<size_t, size_t> Segment;
+    typedef ozz::pair<size_t, size_t> Segment;
     ozz::stack<Segment> segments;
 
     // Bit vector of all points to included.
@@ -81,7 +81,7 @@ _Track Decimate(const _Track& _src, const _Adapter& _adapter,
       typename _Track::const_reference left = _src[segment.first];
       typename _Track::const_reference right = _src[segment.second];
       for (size_t i = segment.first + 1; i < segment.second; ++i) {
-        assert(!included[i] &&
+        OZZ_ASSERT(!included[i] &&
                "Included points should be processed once only.");
         typename _Track::const_reference test = _src[i];
         if (!_adapter.Decimable(test)) {

@@ -37,7 +37,7 @@
 
 #include "ozz/animation/runtime/track_triggering_job.h"
 
-#include <iterator>
+#include "ozz/base/algorithm.h"
 
 // Specializes std::iterator_traits.
 namespace std {

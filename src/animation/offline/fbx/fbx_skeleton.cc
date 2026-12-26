@@ -124,7 +124,7 @@ RecurseReturn RecurseNode(FbxNode* _node, FbxSystemConverter* _converter,
 
     if (!_converter->ConvertTransform(node_local, &this_joint->transform)) {
       ozz::log::Err() << "Failed to extract skeleton transform for joint \""
-                      << this_joint->name << "\"." << std::endl;
+                      << this_joint->name << "\"." << ozz::log::endl;
       return kError;
     }
 
@@ -155,10 +155,10 @@ bool ExtractSkeleton(FbxSceneLoader& _loader,
       RecurseNode(_loader.scene()->GetRootNode(), _loader.converter(), _types,
                   _skeleton, nullptr, FbxAMatrix());
   if (ret == kNoSkeleton) {
-    ozz::log::Err() << "No skeleton found in Fbx scene." << std::endl;
+    ozz::log::Err() << "No skeleton found in Fbx scene." << ozz::log::endl;
     return false;
   } else if (ret == kError) {
-    ozz::log::Err() << "Failed to extract skeleton." << std::endl;
+    ozz::log::Err() << "Failed to extract skeleton." << ozz::log::endl;
     return false;
   }
   return true;

@@ -27,10 +27,9 @@
 
 #include "ozz/base/io/stream.h"
 
-#include <cassert>
-#include <cstdio>
-#include <cstring>
-#include <limits>
+#include <stdio.h>
+#include <string.h>
+#include "ozz/base/utility.h"
 
 #include "ozz/base/maths/math_ex.h"
 #include "ozz/base/memory/allocator.h"
@@ -41,16 +40,16 @@ namespace io {
 // Starts File implementation.
 
 bool File::Exist(const char* _filename) {
-  FILE* file = std::fopen(_filename, "r");
+  FILE* file = fopen(_filename, "r");
   if (file) {
-    std::fclose(file);
+    fclose(file);
     return true;
   }
   return false;
 }
 
 File::File(const char* _filename, const char* _mode)
-    : file_(std::fopen(_filename, _mode)) {}
+    : file_(fopen(_filename, _mode)) {}
 
 File::File(void* _file) : file_(_file) {}
 
@@ -58,8 +57,8 @@ File::~File() { Close(); }
 
 void File::Close() {
   if (file_) {
-    std::FILE* file = reinterpret_cast<std::FILE*>(file_);
-    std::fclose(file);
+    FILE* file = reinterpret_cast<FILE*>(file_);
+    fclose(file);
     file_ = nullptr;
   }
 }
@@ -67,13 +66,13 @@ void File::Close() {
 bool File::opened() const { return file_ != nullptr; }
 
 size_t File::Read(void* _buffer, size_t _size) {
-  std::FILE* file = reinterpret_cast<std::FILE*>(file_);
-  return std::fread(_buffer, 1, _size, file);
+  FILE* file = reinterpret_cast<FILE*>(file_);
+  return fread(_buffer, 1, _size, file);
 }
 
 size_t File::Write(const void* _buffer, size_t _size) {
-  std::FILE* file = reinterpret_cast<std::FILE*>(file_);
-  return std::fwrite(_buffer, 1, _size, file);
+  FILE* file = reinterpret_cast<FILE*>(file_);
+  return fwrite(_buffer, 1, _size, file);
 }
 
 int File::Seek(int _offset, Origin _origin) {
@@ -81,35 +80,35 @@ int File::Seek(int _offset, Origin _origin) {
   if (_origin >= static_cast<int>(OZZ_ARRAY_SIZE(origins))) {
     return -1;
   }
-  std::FILE* file = reinterpret_cast<std::FILE*>(file_);
-  return std::fseek(file, _offset, origins[_origin]);
+  FILE* file = reinterpret_cast<FILE*>(file_);
+  return fseek(file, _offset, origins[_origin]);
 }
 
 int File::Tell() const {
-  std::FILE* file = reinterpret_cast<std::FILE*>(file_);
-  const long current = std::ftell(file);
+  FILE* file = reinterpret_cast<FILE*>(file_);
+  const long current = ftell(file);
   return static_cast<int>(current);
 }
 
 size_t File::Size() const {
-  std::FILE* file = reinterpret_cast<std::FILE*>(file_);
+  FILE* file = reinterpret_cast<FILE*>(file_);
 
-  const long current = std::ftell(file);
-  assert(current >= 0);
-  int seek = std::fseek(file, 0, SEEK_END);
-  assert(seek == 0);
+  const long current = ftell(file);
+  OZZ_ASSERT(current >= 0);
+  int seek = fseek(file, 0, SEEK_END);
+  OZZ_ASSERT(seek == 0);
   (void)seek;
-  const long end = std::ftell(file);
-  assert(end >= 0);
-  seek = std::fseek(file, current, SEEK_SET);
-  assert(seek == 0);
+  const long end = ftell(file);
+  OZZ_ASSERT(end >= 0);
+  seek = fseek(file, current, SEEK_SET);
+  OZZ_ASSERT(seek == 0);
 
   return static_cast<size_t>(end);
 }
 
 // Starts MemoryStream implementation.
 const size_t MemoryStream::kBufferSizeIncrement = 16 << 10;
-const size_t MemoryStream::kMaxSize = std::numeric_limits<int>::max();
+const size_t MemoryStream::kMaxSize = ozz::numeric_limits<int>::max();
 
 MemoryStream::MemoryStream()
     : buffer_(nullptr), alloc_size_(0), end_(0), tell_(0) {}
@@ -129,7 +128,7 @@ size_t MemoryStream::Read(void* _buffer, size_t _size) {
   }
 
   const int read_size = math::Min(end_ - tell_, static_cast<int>(_size));
-  std::memcpy(_buffer, buffer_ + tell_, read_size);
+  memcpy(_buffer, buffer_ + tell_, read_size);
   tell_ += read_size;
   return read_size;
 }
@@ -149,7 +148,7 @@ size_t MemoryStream::Write(const void* _buffer, size_t _size) {
     }
     // Fills the gap with 0's.
     const size_t gap = tell_ - end_;
-    std::memset(buffer_ + end_, 0, gap);
+    memset(buffer_ + end_, 0, gap);
     end_ = tell_;
   }
 
@@ -157,7 +156,7 @@ size_t MemoryStream::Write(const void* _buffer, size_t _size) {
   const int tell_end = tell_ + size;
   if (Resize(tell_end)) {
     end_ = math::Max(tell_end, end_);
-    std::memcpy(buffer_ + tell_, _buffer, _size);
+    memcpy(buffer_ + tell_, _buffer, _size);
     tell_ += size;
     return _size;
   }
@@ -207,7 +206,7 @@ bool MemoryStream::Resize(size_t _size) {
     byte* new_buffer = reinterpret_cast<byte*>(
         ozz::memory::default_allocator()->Allocate(new_size, 16));
     if (buffer_ != nullptr) {
-      std::memcpy(new_buffer, buffer_, alloc_size_);
+      memcpy(new_buffer, buffer_, alloc_size_);
     }
     ozz::memory::default_allocator()->Deallocate(buffer_);
     buffer_ = new_buffer;

@@ -27,15 +27,16 @@
 
 #include "ozz/animation/runtime/ik_aim_job.h"
 
-#include <cassert>
 
 #include "ozz/base/maths/math_ex.h"
 #include "ozz/base/maths/simd_quaternion.h"
 
-using namespace ozz::math;
-
 namespace ozz {
 namespace animation {
+
+// [junkyard] Scoped to ozz::animation instead of global, so it doesn't leak
+// into code following this file in unity builds (Junkyard UnityBuild.inl).
+using namespace ozz::math;
 
 bool IKAimJob::Validate() const {
   bool valid = true;
@@ -57,7 +58,7 @@ bool ComputeOffsettedForward(_SimdFloat4 _forward, _SimdFloat4 _offset,
                              _SimdFloat4 _target,
                              SimdFloat4* _offsetted_forward) {
   // AO is projected offset vector onto the normalized forward vector.
-  assert(ozz::math::AreAllTrue1(ozz::math::IsNormalizedEst3(_forward)));
+  OZZ_ASSERT(ozz::math::AreAllTrue1(ozz::math::IsNormalizedEst3(_forward)));
   const SimdFloat4 AOl = Dot3(_forward, _offset);
 
   // Compute square length of ac using Pythagorean theorem.

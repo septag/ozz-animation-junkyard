@@ -40,6 +40,7 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/transform.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -201,7 +202,7 @@ class MotionPlaybackSampleApplication : public ozz::sample::Application {
       if (open) {
         _im_gui->DoCheckBox("Apply motion position", &apply_motion_position_);
         _im_gui->DoCheckBox("Apply motion rotation", &apply_motion_rotation_);
-        std::snprintf(label, sizeof(label), "Angular vel: %.0f deg/s",
+        snprintf(label, sizeof(label), "Angular vel: %.0f deg/s",
                       angular_velocity_ * 180.f / ozz::math::kPi);
         _im_gui->DoSlider(label, -ozz::math::kPi_2, ozz::math::kPi_2,
                           &angular_velocity_);
@@ -218,18 +219,18 @@ class MotionPlaybackSampleApplication : public ozz::sample::Application {
         _im_gui->DoCheckBox("Show box", &show_box_);
 
         _im_gui->DoCheckBox("Show trace", &show_trace_);
-        std::snprintf(label, sizeof(label), "Trace size: %d", trace_size_);
+        snprintf(label, sizeof(label), "Trace size: %d", trace_size_);
         _im_gui->DoSlider(label, 100, 2000, &trace_size_, 2.f);
 
         _im_gui->DoCheckBox("Show motion", &show_motion_);
         _im_gui->DoCheckBox("Floating display", &floating_display_,
                             show_motion_);
 
-        std::snprintf(label, sizeof(label), "Motion before: %.0f%%",
+        snprintf(label, sizeof(label), "Motion before: %.0f%%",
                       floating_before_ * 100.f);
         _im_gui->DoSlider(label, 0.f, 3.f, &floating_before_, 1.f,
                           floating_display_ && show_motion_);
-        std::snprintf(label, sizeof(label), "Motion after: %.0f%%",
+        snprintf(label, sizeof(label), "Motion after: %.0f%%",
                       floating_after_ * 100.f);
         _im_gui->DoSlider(label, 0.f, 3.f, &floating_after_, 1.f,
                           floating_display_ && show_motion_);

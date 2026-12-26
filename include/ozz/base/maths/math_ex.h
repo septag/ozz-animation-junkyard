@@ -28,8 +28,7 @@
 #ifndef OZZ_OZZ_BASE_MATHS_MATH_EX_H_
 #define OZZ_OZZ_BASE_MATHS_MATH_EX_H_
 
-#include <cassert>
-#include <cmath>
+#include "ozz/base/cmath.h"
 
 #include "ozz/base/platform.h"
 

@@ -27,8 +27,7 @@
 
 #include "ozz/animation/offline/additive_animation_builder.h"
 
-#include <cassert>
-#include <cstddef>
+#include <stddef.h>
 
 #include "ozz/animation/offline/raw_animation.h"
 #include "ozz/base/maths/transform.h"

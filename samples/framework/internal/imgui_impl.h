@@ -39,6 +39,7 @@
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/maths/rect.h"
 #include "renderer_impl.h"
+#include "ozz/base/containers/array.h"
 
 namespace ozz {
 namespace sample {

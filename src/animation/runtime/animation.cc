@@ -27,9 +27,8 @@
 
 #include "ozz/animation/runtime/animation.h"
 
-#include <cassert>
-#include <cstring>
-#include <limits>
+#include "Core/StringUtil.h"  // [junkyard] Str::Len/Compare instead of libc.
+#include "ozz/base/utility.h"
 
 #include "ozz/base/io/archive.h"
 #include "ozz/base/log.h"
@@ -44,20 +43,20 @@
 namespace ozz {
 namespace animation {
 
-Animation::Animation(Animation&& _other) { *this = std::move(_other); }
+Animation::Animation(Animation&& _other) { *this = ozz::move(_other); }
 
 Animation& Animation::operator=(Animation&& _other) {
-  std::swap(allocation_, _other.allocation_);
-  std::swap(duration_, _other.duration_);
-  std::swap(num_tracks_, _other.num_tracks_);
-  std::swap(name_, _other.name_);
-  std::swap(timepoints_, _other.timepoints_);
-  std::swap(translations_ctrl_, _other.translations_ctrl_);
-  std::swap(rotations_ctrl_, _other.rotations_ctrl_);
-  std::swap(scales_ctrl_, _other.scales_ctrl_);
-  std::swap(translations_values_, _other.translations_values_);
-  std::swap(rotations_values_, _other.rotations_values_);
-  std::swap(scales_values_, _other.scales_values_);
+  ozz::swap(allocation_, _other.allocation_);
+  ozz::swap(duration_, _other.duration_);
+  ozz::swap(num_tracks_, _other.num_tracks_);
+  ozz::swap(name_, _other.name_);
+  ozz::swap(timepoints_, _other.timepoints_);
+  ozz::swap(translations_ctrl_, _other.translations_ctrl_);
+  ozz::swap(rotations_ctrl_, _other.rotations_ctrl_);
+  ozz::swap(scales_ctrl_, _other.scales_ctrl_);
+  ozz::swap(translations_values_, _other.translations_values_);
+  ozz::swap(rotations_values_, _other.rotations_values_);
+  ozz::swap(scales_values_, _other.scales_values_);
 
   return *this;
 }
@@ -75,12 +74,12 @@ void Animation::Allocate(const AllocateParams& _params) {
           alignof(internal::QuaternionKey) >= alignof(char),
       "Must serve larger alignment values first)");
 
-  assert(allocation_ == nullptr && "Already allocated");
+  OZZ_ASSERT(allocation_ == nullptr && "Already allocated");
 
   // Compute overall size and allocate a single buffer for all the data.
-  assert(_params.timepoints <= std::numeric_limits<uint16_t>::max());
+  OZZ_ASSERT(_params.timepoints <= ozz::numeric_limits<uint16_t>::max());
   const size_t sizeof_ratio =
-      _params.timepoints <= std::numeric_limits<uint8_t>::max()
+      _params.timepoints <= ozz::numeric_limits<uint8_t>::max()
           ? sizeof(uint8_t)
           : sizeof(uint16_t);
   const size_t sizeof_previous = sizeof(uint16_t);
@@ -151,7 +150,7 @@ void Animation::Allocate(const AllocateParams& _params) {
               ? fill_span<char>(buffer, _params.name_len + 1).data()
               : nullptr;
 
-  assert(buffer.empty() && "Whole buffer should be consumed");
+  OZZ_ASSERT(buffer.empty() && "Whole buffer should be consumed");
 }
 
 void Animation::Deallocate() {
@@ -238,7 +237,7 @@ void Animation::Save(ozz::io::OArchive& _archive) const {
   _archive << duration_;
   _archive << static_cast<uint32_t>(num_tracks_);
 
-  const size_t name_len = name_ ? std::strlen(name_) : 0;
+  const size_t name_len = name_ ? Str::Len(name_) : 0;
   _archive << static_cast<uint32_t>(name_len);
 
   const size_t timepoints_count = timepoints_.size();
@@ -283,7 +282,7 @@ void Animation::Load(ozz::io::IArchive& _archive, uint32_t _version) {
   // No retro-compatibility with anterior versions.
   if (_version != 7) {
     log::Err() << "Unsupported animation version " << _version << "."
-               << std::endl;
+               << ozz::log::endl;
     return;
   }
 

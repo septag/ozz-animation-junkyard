@@ -27,7 +27,6 @@
 
 #include "ozz/animation/runtime/local_to_model_job.h"
 
-#include <cassert>
 
 #include "ozz/base/maths/math_ex.h"
 #include "ozz/base/maths/simd_math.h"

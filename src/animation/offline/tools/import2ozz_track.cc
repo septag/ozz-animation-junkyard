@@ -61,7 +61,7 @@ void DisplaysOptimizationstatistics(const _Track& _non_optimized,
 
   ozz::log::LogV log;
   ozz::log::FloatPrecision precision_scope(log, 1);
-  log << "Optimization stage results: " << ratio << ":1" << std::endl;
+  log << "Optimization stage results: " << ratio << ":1" << ozz::log::endl;
 }
 
 bool IsCompatiblePropertyType(OzzImporter::NodeProperty::Type _src,
@@ -111,12 +111,12 @@ bool BuildTrack(const _RawTrack& _src_track, _RawTrack* _raw_track,
                 const Json::Value& _config) {
   // Optimizes track if option is enabled.
   if (_config["optimize"].asBool()) {
-    ozz::log::LogV() << "Optimizing track." << std::endl;
+    ozz::log::LogV() << "Optimizing track." << ozz::log::endl;
     TrackOptimizer optimizer;
     optimizer.tolerance = _config["optimization_tolerance"].asFloat();
     _RawTrack raw_optimized_track;
     if (!optimizer(_src_track, &raw_optimized_track)) {
-      ozz::log::Err() << "Failed to optimize track." << std::endl;
+      ozz::log::Err() << "Failed to optimize track." << ozz::log::endl;
       return false;
     }
 
@@ -127,17 +127,17 @@ bool BuildTrack(const _RawTrack& _src_track, _RawTrack* _raw_track,
     *_raw_track = std::move(raw_optimized_track);
   } else {
     ozz::log::LogV() << "Optimization for track \"" << _src_track.name
-                     << "\" is disabled." << std::endl;
+                     << "\" is disabled." << ozz::log::endl;
     *_raw_track = _src_track;
   }
 
   // Builds runtime track.
   if (!_config["raw"].asBool()) {
-    ozz::log::LogV() << "Builds runtime track." << std::endl;
+    ozz::log::LogV() << "Builds runtime track." << ozz::log::endl;
     TrackBuilder builder;
     auto track = builder(*_raw_track);
     if (!track) {
-      ozz::log::Err() << "Failed to build runtime track." << std::endl;
+      ozz::log::Err() << "Failed to build runtime track." << ozz::log::endl;
       return false;
     }
     *_track = std::move(*track);
@@ -163,11 +163,11 @@ bool Export(OzzImporter& _importer, const _RawTrack& _src_track,
     const ozz::string filename = _importer.BuildFilename(
         _config["filename"].asCString(), _src_track.name.c_str());
 
-    ozz::log::LogV() << "Opens output file: " << filename << std::endl;
+    ozz::log::LogV() << "Opens output file: " << filename << ozz::log::endl;
     ozz::io::File file(filename.c_str(), "wb");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open output file: " << filename
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -176,16 +176,16 @@ bool Export(OzzImporter& _importer, const _RawTrack& _src_track,
 
     // Fills output archive with the track.
     if (_config["raw"].asBool()) {
-      ozz::log::LogV() << "Outputs RawTrack to binary archive." << std::endl;
+      ozz::log::LogV() << "Outputs RawTrack to binary archive." << ozz::log::endl;
       archive << raw_track;
     } else {
-      ozz::log::LogV() << "Outputs Track to binary archive." << std::endl;
+      ozz::log::LogV() << "Outputs Track to binary archive." << ozz::log::endl;
       archive << track;
     }
   }
 
   ozz::log::LogV() << "Track binary archive successfully outputted."
-                   << std::endl;
+                   << ozz::log::endl;
 
   return true;
 }
@@ -200,7 +200,7 @@ bool ProcessImportTrackType(
 
   ozz::log::Log() << "Extracting animation track \"" << _joint_name << ":"
                   << _property.name.c_str() << "\" from animation \""
-                  << _clip_name << "\"." << std::endl;
+                  << _clip_name << "\"." << ozz::log::endl;
 
   _TrackType track;
   success &= _importer.Import(_clip_name, _joint_name, _property.name.c_str(),
@@ -215,7 +215,7 @@ bool ProcessImportTrackType(
     success &= Export(_importer, track, _import_config, _endianness);
   } else {
     ozz::log::Err() << "Failed to import track \"" << _joint_name << ":"
-                    << _property.name << "\"" << std::endl;
+                    << _property.name << "\"" << ozz::log::endl;
   }
 
   return success;
@@ -249,7 +249,7 @@ bool ProcessImportTrack(OzzImporter& _importer, const char* _clip_name,
       // Checks property name matches
       const char* property_name = property.name.c_str();
       ozz::log::LogV() << "Inspecting property " << joint_name << ":"
-                       << property_name << "\"." << std::endl;
+                       << property_name << "\"." << ozz::log::endl;
       if (!strmatch(property_name, ppt_name_match)) {
         continue;
       }
@@ -260,7 +260,7 @@ bool ProcessImportTrack(OzzImporter& _importer, const char* _clip_name,
       bool valid_type = PropertyTypeConfig::GetEnumFromName(expected_type_name,
                                                             &expected_type);
       (void)valid_type;
-      assert(valid_type &&
+      OZZ_ASSERT(valid_type &&
              "Type should have been checked during config validation");
       bool compatible_type =
           IsCompatiblePropertyType(property.type, expected_type);
@@ -270,14 +270,14 @@ bool ProcessImportTrack(OzzImporter& _importer, const char* _clip_name,
                         << "\" for matching property \"" << joint_name << ":"
                         << property_name << "\" of type \""
                         << PropertyTypeConfig::GetEnumName(property.type)
-                        << "\"." << std::endl;
+                        << "\"." << ozz::log::endl;
         continue;
       }
 
       ozz::log::LogV() << "Found matching property \"" << joint_name << ":"
                        << property_name << "\" of type \""
                        << PropertyTypeConfig::GetEnumName(property.type)
-                       << "\"." << std::endl;
+                       << "\"." << ozz::log::endl;
 
       // A property has been found.
       ppt_found = true;
@@ -311,7 +311,7 @@ bool ProcessImportTrack(OzzImporter& _importer, const char* _clip_name,
           break;
         }
         default: {
-          assert(false && "Unknown property type.");
+          OZZ_ASSERT(false && "Unknown property type.");
           success = false;
           break;
         }
@@ -321,13 +321,13 @@ bool ProcessImportTrack(OzzImporter& _importer, const char* _clip_name,
     if (!ppt_found) {
       ozz::log::Log() << "No property found for track import definition \""
                       << joint_name_match << ":" << ppt_name_match << "\"."
-                      << std::endl;
+                      << ozz::log::endl;
     }
   }
 
   if (!joint_found) {
     ozz::log::Log() << "No joint found for track import definition \""
-                    << joint_name_match << "\"." << std::endl;
+                    << joint_name_match << "\"." << ozz::log::endl;
   }
 
   return success;
@@ -347,7 +347,7 @@ ozz::animation::offline::MotionExtractor::Settings ProcessMotionTrackSettings(
   bool valid_ref = RootMotionReferenceConfig::GetEnumFromName(
       reference, &settings.reference);
   (void)valid_ref;
-  assert(valid_ref &&
+  OZZ_ASSERT(valid_ref &&
          "Reference should have been checked during config validation");
 
   settings.bake = _config["bake"].asBool();
@@ -367,10 +367,10 @@ bool ProcessMotionTrack(OzzImporter& _importer, const char* _clip_name,
   }
 
   ozz::log::Log() << "Extracting motion track from animation \""
-                  << _animation.name << "\"." << std::endl;
+                  << _animation.name << "\"." << ozz::log::endl;
 
   if (_skeleton.num_joints() == 0) {
-    ozz::log::Err() << "No joints found in skeleton." << std::endl;
+    ozz::log::Err() << "No joints found in skeleton." << ozz::log::endl;
     return false;
   }
 
@@ -388,13 +388,13 @@ bool ProcessMotionTrack(OzzImporter& _importer, const char* _clip_name,
         found = true;
         extractor.root_joint = i;
         ozz::log::LogV() << "Found motion extraction root joint \""
-                         << joint_config << "\"" << std::endl;
+                         << joint_config << "\"" << ozz::log::endl;
         break;
       }
     }
     if (!found) {
       ozz::log::Err() << "Root joint \"" << joint_config
-                      << "\" not found in skeleton." << std::endl;
+                      << "\" not found in skeleton." << ozz::log::endl;
       return false;
     }
   }
@@ -409,7 +409,7 @@ bool ProcessMotionTrack(OzzImporter& _importer, const char* _clip_name,
   // Runs the extraction
   if (!extractor(_animation, _skeleton, &raw_position, &raw_rotation,
                  _baked_animation)) {
-    ozz::log::Err() << "Failed to extract motion track." << std::endl;
+    ozz::log::Err() << "Failed to extract motion track." << ozz::log::endl;
     return false;
   }
 
@@ -436,11 +436,11 @@ bool ProcessMotionTrack(OzzImporter& _importer, const char* _clip_name,
     const ozz::string filename =
         _importer.BuildFilename(_config["filename"].asCString(), _clip_name);
 
-    ozz::log::LogV() << "Opens output file: " << filename << std::endl;
+    ozz::log::LogV() << "Opens output file: " << filename << ozz::log::endl;
     ozz::io::File file(filename.c_str(), "wb");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open output file: " << filename
-                      << std::endl;
+                      << ozz::log::endl;
       return false;
     }
 
@@ -450,19 +450,19 @@ bool ProcessMotionTrack(OzzImporter& _importer, const char* _clip_name,
     // Fills output archive with the track.
     if (_config["raw"].asBool()) {
       ozz::log::LogV() << "Outputs motion RawTrack to binary archive."
-                       << std::endl;
+                       << ozz::log::endl;
       archive << raw_position_out;
       archive << raw_rotation_out;
     } else {
       ozz::log::LogV() << "Outputs motion Track to binary archive."
-                       << std::endl;
+                       << ozz::log::endl;
       archive << position_out;
       archive << rotation_out;
     }
   }
 
   ozz::log::LogV() << "motion tracks binary archive successfully outputted."
-                   << std::endl;
+                   << ozz::log::endl;
 
   return true;
 }

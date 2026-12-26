@@ -27,12 +27,12 @@
 
 #include "ozz/animation/offline/raw_track.h"
 
-#include <limits>
+#include "ozz/base/utility.h"
 
 #include "ozz/base/io/archive.h"
 #include "ozz/base/maths/math_archive.h"
 
-#include "ozz/base/containers/string_archive.h"
+#include "ozz/base/containers/fixed_string_archive.h"
 #include "ozz/base/containers/vector_archive.h"
 
 namespace ozz {
@@ -105,7 +105,7 @@ void RawTrack<_ValueType>::Save(io::OArchive& _archive) const {
 template <typename _ValueType>
 void RawTrack<_ValueType>::Load(io::IArchive& _archive, uint32_t _version) {
   (void)_version;
-  assert(_version == 1);
+  OZZ_ASSERT(_version == 1);
   _archive >> keyframes;
   _archive >> name;
 }

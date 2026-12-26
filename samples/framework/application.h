@@ -28,7 +28,7 @@
 #ifndef OZZ_SAMPLES_FRAMEWORK_APPLICATION_H_
 #define OZZ_SAMPLES_FRAMEWORK_APPLICATION_H_
 
-#include <cstddef>
+#include <stddef.h>
 
 #include "ozz/base/containers/string.h"
 #include "ozz/base/maths/vec_float.h"
@@ -85,6 +85,16 @@ class Application {
  protected:
   // Allows application to convert from world space to screen coordinates.
   math::Float2 WorldToScreen(const math::Float3& _world) const;
+
+  // [junkyard] High-dpi fix. Ratio between window coordinates (glfw screen
+  // coordinates, ie: cursor position) and gui units. 2D projection expects gui
+  // units to be framebuffer pixels / content scale. That's 1 on macOS, where
+  // window coordinates are already scaled points, but content scale on
+  // Windows/X11 where window coordinates are pixels.
+  math::Float2 GuiScale() const;
+
+  // Window size in gui units.
+  Resolution GuiSize() const;
 
  private:
   // Provides initialization event to the inheriting application. Called while

@@ -1,1 +1,3 @@
 * text=auto
+# [junkyard] cmd.exe needs CRLF for labels/goto in batch files.
+*.bat text eol=crlf

@@ -33,7 +33,7 @@
 #endif  // OZZ_INCLUDE_PRIVATE_HEADER
 
 // GL and GL ext requires that ptrdif_t is defined on APPLE platforms.
-#include <cstddef>
+#include <stddef.h>
 
 // Prevent system gl.h from auto-including glext.h (Linux/macOS Mesa).
 #define GL_GLEXT_LEGACY
@@ -76,10 +76,10 @@
     gl##_f;                                                        \
     GLenum gl_err = glGetError();                                  \
     if (gl_err != 0) {                                             \
-      ozz::log::Err() << "GL error 0x" << std::hex << gl_err       \
-                      << " returned from 'gl" << #_f << std::endl; \
+      ozz::log::Err() << "GL error 0x" << ozz::log::hex << gl_err       \
+                      << " returned from 'gl" << #_f << ozz::log::endl; \
     }                                                              \
-    assert(gl_err == GL_NO_ERROR);                                 \
+    OZZ_ASSERT(gl_err == GL_NO_ERROR);                                 \
   } while (void(0), 0)
 
 #else  // NDEBUG

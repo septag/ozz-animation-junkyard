@@ -31,7 +31,7 @@
 // Provides Stream interface used to read/write a memory buffer or a file with
 // Crt fread/fwrite/fseek/ftell like functions.
 
-#include <cstddef>
+#include <stddef.h>
 
 #include "ozz/base/platform.h"
 
@@ -99,7 +99,7 @@ class OZZ_BASE_DLL File : public Stream {
   File(const char* _filename, const char* _mode);
 
   // Gives _file ownership to the FileStream, which will be in charge of closing
-  // it. _file must be nullptr or a valid std::FILE pointer.
+  // it. _file must be nullptr or a valid FILE pointer.
   explicit File(void* _file);
 
   // Close the file if it is opened.

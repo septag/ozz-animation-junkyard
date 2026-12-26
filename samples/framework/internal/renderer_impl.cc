@@ -364,7 +364,7 @@ bool RendererImpl::InitPostureRendering() {
       vertex.normal = math::Float3(c, 0.f, -s);
       vertex.color = {.3f, 1.f, .3f, 1.f};
     }
-    assert(index == kNumPoints);
+    OZZ_ASSERT(index == kNumPoints);
 
     // Builds and fills the vbo.
     Model& joint = models_[1];
@@ -451,7 +451,7 @@ namespace {
 int DrawPosture_FillUniforms(const ozz::animation::Skeleton& _skeleton,
                              ozz::span<const ozz::math::Float4x4> _matrices,
                              float* _uniforms, int _max_instances) {
-  assert(IsAligned(_uniforms, alignof(math::SimdFloat4)));
+  OZZ_ASSERT(IsAligned(_uniforms, alignof(math::SimdFloat4)));
 
   // Prepares computation constants.
   const int num_joints = _skeleton.num_joints();
@@ -472,7 +472,7 @@ int DrawPosture_FillUniforms(const ozz::animation::Skeleton& _skeleton,
     // Copy parent joint's raw matrix, to render a bone between the parent
     // and current matrix.
     float* uniform = _uniforms + instances * 16;
-    std::memcpy(uniform, parent.cols, 16 * sizeof(float));
+    memcpy(uniform, parent.cols, 16 * sizeof(float));
 
     // Set bone direction (bone_dir). The shader expects to find it at index
     // [3,7,11] of the matrix.
@@ -492,7 +492,7 @@ int DrawPosture_FillUniforms(const ozz::animation::Skeleton& _skeleton,
     // Only the joint is rendered for leaves, the bone model isn't.
     if (IsLeaf(_skeleton, i)) {
       // Copy current joint's raw matrix.
-      std::memcpy(uniform, current.cols, 16 * sizeof(float));
+      memcpy(uniform, current.cols, 16 * sizeof(float));
 
       // Re-use bone_dir to fix the size of the leaf (same as previous bone).
       // The shader expects to find it at index [3,7,11] of the matrix.
@@ -614,7 +614,7 @@ bool RendererImpl::DrawPosture(const ozz::animation::Skeleton& _skeleton,
 
   const int instance_count = DrawPosture_FillUniforms(
       _skeleton, _matrices, uniforms, max_skeleton_pieces);
-  assert(instance_count <= max_skeleton_pieces);
+  OZZ_ASSERT(instance_count <= max_skeleton_pieces);
 
   if (GL_ARB_instanced_arrays_supported) {
     DrawPosture_InstancedImpl(_transform, uniforms, instance_count,
@@ -1326,7 +1326,7 @@ bool RendererImpl::DrawMesh(const Mesh& _mesh,
                          part_uvs_count * uvs_stride, array_begin(part.uvs)));
       } else {
         // Un-optimal path used when the right number of uvs is not provided.
-        assert(sizeof(kDefaultUVsArray[0]) == uvs_stride);
+        OZZ_ASSERT(sizeof(kDefaultUVsArray[0]) == uvs_stride);
         for (size_t j = 0; j < part_vertex_count;
              j += OZZ_ARRAY_SIZE(kDefaultUVsArray)) {
           const size_t this_loop_count = math::Min(
@@ -1665,7 +1665,7 @@ bool RendererImpl::DrawSkinnedMesh(
                array_begin(part.uvs), part_vertex_count * uvs_stride);
       } else {
         // Un-optimal path used when the right number of uvs is not provided.
-        assert(sizeof(kDefaultUVsArray[0]) == uvs_stride);
+        OZZ_ASSERT(sizeof(kDefaultUVsArray[0]) == uvs_stride);
         for (size_t j = 0; j < part_vertex_count;
              j += OZZ_ARRAY_SIZE(kDefaultUVsArray)) {
           const size_t this_loop_count = math::Min(
@@ -1751,7 +1751,7 @@ bool RendererImpl::DrawSkinnedMesh(
   do {                                                                        \
     _fct = reinterpret_cast<_fct_type>(glfwGetProcAddress(_fct_name));        \
     if (_fct == nullptr) {                                                    \
-      log::Err() << "Unable to install " _fct_name " function." << std::endl; \
+      log::Err() << "Unable to install " _fct_name " function." << ozz::log::endl; \
       _success &= false;                                                      \
     }                                                                         \
                                                                               \
@@ -1846,11 +1846,11 @@ bool RendererImpl::InitOpenGLExtensions() {
 
   if (!success) {
     log::Err() << "Failed to initialize all mandatory GL extensions."
-               << std::endl;
+               << ozz::log::endl;
     return false;
   }
   if (!optional_success) {
-    log::Log() << "Some optional GL extensions aren't available." << std::endl;
+    log::Log() << "Some optional GL extensions aren't available." << ozz::log::endl;
   }
 
 #ifndef __EMSCRIPTEN__
@@ -1860,7 +1860,7 @@ bool RendererImpl::InitOpenGLExtensions() {
 
   if (GL_ARB_instanced_arrays_supported) {
     log::Log() << "Optional GL_ARB_instanced_arrays extensions found."
-               << std::endl;
+               << ozz::log::endl;
     success = true;
     OZZ_INIT_GL_EXT_N(glVertexAttribDivisor_, "glVertexAttribDivisorARB",
                       PFNGLVERTEXATTRIBDIVISORARBPROC, success);
@@ -1871,12 +1871,12 @@ bool RendererImpl::InitOpenGLExtensions() {
     if (!success) {
       log::Err()
           << "Failed to setup GL_ARB_instanced_arrays, feature is disabled."
-          << std::endl;
+          << ozz::log::endl;
       GL_ARB_instanced_arrays_supported = false;
     }
   } else {
     log::Log() << "Optional GL_ARB_instanced_arrays extensions not found."
-               << std::endl;
+               << ozz::log::endl;
   }
   return true;
 }

@@ -30,7 +30,7 @@
 #include "ozz/base/io/archive.h"
 #include "ozz/base/maths/math_archive.h"
 
-#include "ozz/base/containers/string_archive.h"
+#include "ozz/base/containers/fixed_string_archive.h"
 #include "ozz/base/containers/vector_archive.h"
 #include "ozz/base/log.h"
 
@@ -53,7 +53,7 @@ void Extern<animation::offline::RawAnimation>::Load(
     size_t _count, uint32_t _version) {
   if (_version < 3) {
     log::Err() << "Unsupported RawAnimation version " << _version << "."
-               << std::endl;
+               << ozz::log::endl;
     return;
   }
   for (size_t i = 0; i < _count; ++i) {

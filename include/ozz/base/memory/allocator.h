@@ -28,11 +28,14 @@
 #ifndef OZZ_OZZ_BASE_MEMORY_ALLOCATOR_H_
 #define OZZ_OZZ_BASE_MEMORY_ALLOCATOR_H_
 
-#include <cstddef>
-#include <new>
-#include <utility>
+#include <stddef.h>
 
 #include "ozz/base/platform.h"
+#include "ozz/base/utility.h"
+
+// [junkyard] Forward declaration of Junkyard memory allocator interface (see
+// Core/Base.h).
+struct MemAllocator;
 
 namespace ozz {
 namespace memory {
@@ -46,6 +49,19 @@ OZZ_BASE_DLL Allocator* default_allocator();
 // Set the default allocator, used for all dynamic allocation inside ozz.
 // Returns current memory allocator, such that in can be restored if needed.
 OZZ_BASE_DLL Allocator* SetDefaulAllocator(Allocator* _allocator);
+
+// [junkyard] Redirects ozz default allocator to a Junkyard MemAllocator.
+// Default (and nullptr) is Mem::GetDefaultAlloc(), evaluated at each
+// allocation. Note that the allocator must be thread safe if ozz is used from
+// multiple threads (ie: SamplingJob::Context, builders...), and must outlive
+// every ozz object allocated with it. Each block remembers its allocator, so
+// it can be changed at any time. Returns the previous Junkyard allocator.
+OZZ_BASE_DLL MemAllocator* SetDefaultMemAllocator(MemAllocator* _alloc);
+OZZ_BASE_DLL MemAllocator* GetDefaultMemAllocator();
+
+// [junkyard] Number of live allocations made through the default allocator.
+// Useful to detect leaks before shutting down Junkyard.
+OZZ_BASE_DLL int GetAllocationCount();
 
 // Defines an abstract allocator class.
 // Implements helper methods to allocate/deallocate POD typed objects instead of
@@ -81,7 +97,7 @@ template <typename _Ty, typename... _Args>
 _Ty* New(_Args&&... _args) {
   void* alloc =
       memory::default_allocator()->Allocate(sizeof(_Ty), alignof(_Ty));
-  return new (alloc) _Ty(std::forward<_Args>(_args)...);
+  return PLACEMENT_NEW(alloc, _Ty)(ozz::forward<_Args>(_args)...);
 }
 
 template <typename _Ty>

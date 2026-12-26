@@ -76,11 +76,11 @@ SamplingInfo ExtractSamplingInfo(FbxScene* _scene, FbxAnimStack* _anim_stack,
   if (_sampling_rate > 0.f) {
     sampling_rate = _sampling_rate;
     log::LogV() << "Using sampling rate of " << sampling_rate << "hz."
-                << std::endl;
+                << ozz::log::endl;
   } else {
     sampling_rate = scene_frame_rate;
     log::LogV() << "Using scene sampling rate of " << sampling_rate << "hz."
-                << std::endl;
+                << ozz::log::endl;
   }
   info.frequency = sampling_rate;
 
@@ -102,7 +102,7 @@ SamplingInfo ExtractSamplingInfo(FbxScene* _scene, FbxAnimStack* _anim_stack,
 bool ExtractAnimation(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
                       const Skeleton& _skeleton, RawAnimation* _animation) {
   FbxScene* scene = _scene_loader.scene();
-  assert(scene);
+  OZZ_ASSERT(scene);
 
   // Set animation data.
   _animation->duration = _info.duration;
@@ -154,7 +154,7 @@ bool ExtractAnimation(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
     if (node == nullptr) {
       ozz::log::LogV() << "No animation track found for joint \""
                        << _skeleton.joint_names()[i]
-                       << "\". Using skeleton rest pose instead." << std::endl;
+                       << "\". Using skeleton rest pose instead." << ozz::log::endl;
 
       const math::Transform& rest_pose =
           ozz::animation::GetJointRestPoseLocalSpace(_skeleton, i);
@@ -165,7 +165,7 @@ bool ExtractAnimation(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
       if (parent != Skeleton::kNoParent) {
         const ozz::vector<math::Float4x4>& parent_matrices =
             world_matrices[parent];
-        assert(fixed_it.num_keys() == parent_matrices.size());
+        OZZ_ASSERT(fixed_it.num_keys() == parent_matrices.size());
         for (size_t k = 0; k < fixed_it.num_keys(); ++k) {
           node_matrices[k] = parent_matrices[k] * local_matrix;
         }
@@ -220,7 +220,7 @@ bool ExtractAnimation(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
       if (!ToAffine(local_matrix, &transform)) {
         ozz::log::Err() << "Failed to extract animation transform for joint\""
                         << _skeleton.joint_names()[i]
-                        << "\" at t = " << times[n] << "s." << std::endl;
+                        << "\" at t = " << times[n] << "s." << ozz::log::endl;
         return false;
       }
 
@@ -241,7 +241,7 @@ template <typename _Type>
 bool PropertyGetValueAsFloat(FbxPropertyValue& _property_value,
                              EFbxType _fbx_type, float* _value) {
   _Type value;
-  assert(_property_value.GetSizeOf() == sizeof(_Type));
+  OZZ_ASSERT(_property_value.GetSizeOf() == sizeof(_Type));
   bool success = _property_value.Get(&value, _fbx_type);
   *_value = static_cast<float>(value);
   return success;
@@ -254,7 +254,7 @@ bool GetValue(FbxSceneLoader& _scene_loader, FbxPropertyValue& _property_value,
   // Only supported types are enumerated, so this function should not be
   // called for something else but kFloat1.
   (void)_type;
-  assert(_type == OzzImporter::NodeProperty::kFloat1);
+  OZZ_ASSERT(_type == OzzImporter::NodeProperty::kFloat1);
 
   switch (_fbx_type) {
     case eFbxBool: {
@@ -296,7 +296,7 @@ bool GetValue(FbxSceneLoader& _scene_loader, FbxPropertyValue& _property_value,
     default: {
       // Only supported types are enumerated, so this function should not be
       // called for something else.
-      assert(false);
+      OZZ_ASSERT(false);
       return false;
     }
   }
@@ -310,7 +310,7 @@ bool GetValue(FbxSceneLoader& _scene_loader, FbxPropertyValue& _property_value,
   // called for something else but eFbxDouble2 / kFloat2.
   (void)_type;
   (void)_fbx_type;
-  assert(_fbx_type == eFbxDouble2 &&
+  OZZ_ASSERT(_fbx_type == eFbxDouble2 &&
          _type == OzzImporter::NodeProperty::kFloat2);
 
   double dvalue[2];
@@ -330,7 +330,7 @@ bool GetValue(FbxSceneLoader& _scene_loader, FbxPropertyValue& _property_value,
   // called for something else but eFbxDouble3 / (kFloat3, kPosision).
   (void)_type;
   (void)_fbx_type;
-  assert(_fbx_type == eFbxDouble3 &&
+  OZZ_ASSERT(_fbx_type == eFbxDouble3 &&
          (_type == OzzImporter::NodeProperty::kFloat3 ||
           _type == OzzImporter::NodeProperty::kPoint ||
           _type == OzzImporter::NodeProperty::kVector));
@@ -371,7 +371,7 @@ bool GetValue(FbxSceneLoader& _scene_loader, FbxPropertyValue& _property_value,
   // called for something else but eFbxDouble4 / kFloat4.
   (void)_type;
   (void)_fbx_type;
-  assert(_fbx_type == eFbxDouble4 &&
+  OZZ_ASSERT(_fbx_type == eFbxDouble4 &&
          _type == OzzImporter::NodeProperty::kFloat4);
 
   double dvalue[4];
@@ -390,9 +390,9 @@ template <typename _Track>
 bool ExtractCurve(FbxSceneLoader& _scene_loader, FbxProperty& _property,
                   EFbxType _fbx_type, OzzImporter::NodeProperty::Type _type,
                   const SamplingInfo& _info, _Track* _track) {
-  assert(_track->keyframes.size() == 0);
+  OZZ_ASSERT(_track->keyframes.size() == 0);
   FbxScene* scene = _scene_loader.scene();
-  assert(scene);
+  OZZ_ASSERT(scene);
 
   FbxAnimEvaluator* evaluator = scene->GetAnimationEvaluator();
 
@@ -515,7 +515,7 @@ bool ExtractProperty(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
     }
     default: {
       log::Err() << "Float track can't be imported from a track of type: "
-                 << FbxTypeToString(fbx_type) << "\"" << std::endl;
+                 << FbxTypeToString(fbx_type) << "\"" << ozz::log::endl;
       return false;
     }
   }
@@ -533,7 +533,7 @@ bool ExtractProperty(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
     }
     default: {
       log::Err() << "Float2 track can't be imported from a track of type: "
-                 << FbxTypeToString(fbx_type) << "\"" << std::endl;
+                 << FbxTypeToString(fbx_type) << "\"" << ozz::log::endl;
       return false;
     }
   }
@@ -551,7 +551,7 @@ bool ExtractProperty(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
     }
     default: {
       log::Err() << "Float3 track can't be imported from a track of type: "
-                 << FbxTypeToString(fbx_type) << "\"" << std::endl;
+                 << FbxTypeToString(fbx_type) << "\"" << ozz::log::endl;
       return false;
     }
   }
@@ -569,7 +569,7 @@ bool ExtractProperty(FbxSceneLoader& _scene_loader, const SamplingInfo& _info,
     }
     default: {
       log::Err() << "Float4 track can't be imported from a track of type: "
-                 << FbxTypeToString(fbx_type) << "\"" << std::endl;
+                 << FbxTypeToString(fbx_type) << "\"" << ozz::log::endl;
       return false;
     }
   }
@@ -582,7 +582,7 @@ bool ExtractTrackImpl(const char* _animation_name, const char* _node_name,
                       FbxSceneLoader& _scene_loader, float _sampling_rate,
                       _Track* _track) {
   FbxScene* scene = _scene_loader.scene();
-  assert(scene);
+  OZZ_ASSERT(scene);
 
   // Reset track
   *_track = _Track();
@@ -600,14 +600,14 @@ bool ExtractTrackImpl(const char* _animation_name, const char* _node_name,
   FbxNode* node = scene->FindNodeByName(_node_name);
   if (!node) {
     ozz::log::Err() << "Invalid node name \"" << _node_name << "\""
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
   FbxProperty property = node->FindProperty(_track_name);
   if (!property.IsValid()) {
     ozz::log::Err() << "Invalid property name \"" << _track_name << "\""
-                    << std::endl;
+                    << ozz::log::endl;
     return false;
   }
 
@@ -632,7 +632,7 @@ bool ExtractAnimation(const char* _animation_name,
                       float _sampling_rate,
                       ozz::animation::offline::RawAnimation* _animation) {
   FbxScene* scene = _scene_loader.scene();
-  assert(scene);
+  OZZ_ASSERT(scene);
 
   bool success = false;
 
@@ -664,7 +664,7 @@ OzzImporter::NodeProperties GetNodeProperties(FbxSceneLoader& _scene_loader,
   const FbxNode* node = scene->FindNodeByName(_node_name);
   if (!node) {
     ozz::log::LogV() << "Invalid node name \"" << _node_name << "\""
-                     << std::endl;
+                     << ozz::log::endl;
     return properties;
   }
 
@@ -712,7 +712,7 @@ OzzImporter::NodeProperties GetNodeProperties(FbxSceneLoader& _scene_loader,
       default: {
         log::LogV() << "Node property \"" << ppt_name
                     << "\" doesn't have a importable type\""
-                    << FbxTypeToString(type) << "\"" << std::endl;
+                    << FbxTypeToString(type) << "\"" << ozz::log::endl;
         break;
       }
     }

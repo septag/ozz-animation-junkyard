@@ -25,38 +25,13 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #ifndef OZZ_OZZ_BASE_CONTAINERS_UNORDERED_MAP_H_
 #define OZZ_OZZ_BASE_CONTAINERS_UNORDERED_MAP_H_
 
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4702)  // warning C4702: unreachable code
-#endif                           // _MSC_VER
+// [junkyard] ozz::unordered_map was a redirection of a std container. It is not used by
+// ozz libraries, so it is not implemented in the STL-free (Junkyard) build.
+// Use ozz::vector, ozz::map, ozz::set or Junkyard Core containers instead.
+#error "ozz/base/containers/unordered_map.h is not supported in the Junkyard (STL-free) build."
 
-#include <unordered_map>
-
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif  // _MSC_VER
-
-#include "ozz/base/containers/std_allocator.h"
-
-namespace ozz {
-
-// Redirects std::unordered_map to ozz::unordered_map in order to replace std
-// default allocator by ozz::StdAllocator.
-template <class _Key, class _Ty, class _Hash = std::hash<_Key>,
-          class _KeyEqual = std::equal_to<_Key>,
-          class _Allocator = ozz::StdAllocator<std::pair<const _Key, _Ty>>>
-using unordered_map =
-    std::unordered_map<_Key, _Ty, _Hash, _KeyEqual, _Allocator>;
-
-// Redirects std::unordered_multimap to ozz::UnorderedMultiMap in order to
-// replace std default allocator by ozz::StdAllocator.
-template <class _Key, class _Ty, class _Hash = std::hash<_Key>,
-          class _KeyEqual = std::equal_to<_Key>,
-          class _Allocator = ozz::StdAllocator<std::pair<const _Key, _Ty>>>
-using unordered_multimap =
-    std::unordered_multimap<_Key, _Ty, _Hash, _KeyEqual, _Allocator>;
-}  // namespace ozz
 #endif  // OZZ_OZZ_BASE_CONTAINERS_UNORDERED_MAP_H_

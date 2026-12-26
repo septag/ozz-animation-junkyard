@@ -28,7 +28,6 @@
 #ifndef OZZ_SAMPLES_FRAMEWORK_UTILS_H_
 #define OZZ_SAMPLES_FRAMEWORK_UTILS_H_
 
-#include <chrono>
 
 #include "ozz/base/containers/vector.h"
 #include "ozz/base/platform.h"
@@ -227,16 +226,15 @@ bool RayIntersectsMeshes(const ozz::math::Float3& _ray_origin,
                          ozz::math::Float3* _normal);
 
 // RAII performance profiler.
+// [junkyard] Uses Junkyard Timer instead of std::chrono.
 class ProfileFctLog {
-  using clock = std::chrono::high_resolution_clock;
-
  public:
   ProfileFctLog(const char* _name);
   ~ProfileFctLog();
 
  private:
   const char* name_;
-  clock::time_point begin_;
+  uint64_t begin_;
 };
 }  // namespace sample
 }  // namespace ozz

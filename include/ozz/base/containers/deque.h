@@ -25,17 +25,13 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
+
 #ifndef OZZ_OZZ_BASE_CONTAINERS_DEQUE_H_
 #define OZZ_OZZ_BASE_CONTAINERS_DEQUE_H_
 
-#include <deque>
+// [junkyard] ozz::deque was a redirection of a std container. It is not used by
+// ozz libraries, so it is not implemented in the STL-free (Junkyard) build.
+// Use ozz::vector, ozz::map, ozz::set or Junkyard Core containers instead.
+#error "ozz/base/containers/deque.h is not supported in the Junkyard (STL-free) build."
 
-#include "ozz/base/containers/std_allocator.h"
-
-namespace ozz {
-// Redirects std::deque to ozz::deque in order to replace std default allocator
-// by ozz::StdAllocator.
-template <class _Ty, class _Allocator = ozz::StdAllocator<_Ty>>
-using deque = std::deque<_Ty, _Allocator>;
-}  // namespace ozz
 #endif  // OZZ_OZZ_BASE_CONTAINERS_DEQUE_H_

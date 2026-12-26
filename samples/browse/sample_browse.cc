@@ -25,8 +25,7 @@
 //                                                                            //
 //----------------------------------------------------------------------------//
 
-#include <algorithm>
-#include <random>
+#include "ozz/base/algorithm.h"
 
 #include "framework/application.h"
 #include "framework/imgui.h"
@@ -44,6 +43,8 @@
 #include "ozz/base/maths/soa_transform.h"
 #include "ozz/base/maths/vec_float.h"
 #include "ozz/options/options.h"
+#include "ozz/base/containers/vector.h"
+#include "ozz/base/containers/string.h"
 
 // Skeleton archive can be specified as an option.
 OZZ_OPTIONS_DECLARE_STRING(skeleton,
@@ -130,10 +131,8 @@ class BrowseSampleApplication : public ozz::sample::Application {
     }
 
     // Randomly selects an animation.
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    current_ = std::uniform_int_distribution<>(
-        0, static_cast<int>(animations_.size() - 1))(gen);
+    // [junkyard] Uses Junkyard Random instead of <random>.
+    current_ = Random::Int(0, static_cast<int>(animations_.size() - 1));
 
     // Reading current animation.
     if (!LoadAnimation()) {
@@ -179,7 +178,7 @@ class BrowseSampleApplication : public ozz::sample::Application {
       if (num_joints < mesh.highest_joint_index()) {
         ozz::log::Err() << "The provided mesh doesn't match skeleton "
                            "(joint count mismatch)."
-                        << std::endl;
+                        << ozz::log::endl;
         return false;
       }
     }
@@ -191,7 +190,7 @@ class BrowseSampleApplication : public ozz::sample::Application {
     ozz::io::File file(OPTIONS_animations, "rt");
     if (!file.opened()) {
       ozz::log::Err() << "Failed to open animations list file "
-                      << OPTIONS_animations << "." << std::endl;
+                      << OPTIONS_animations << "." << ozz::log::endl;
       return false;
     }
 
@@ -210,10 +209,10 @@ class BrowseSampleApplication : public ozz::sample::Application {
       }
     }
     if (animations_.empty()) {
-      ozz::log::Err() << "No animation found in the list file." << std::endl;
+      ozz::log::Err() << "No animation found in the list file." << ozz::log::endl;
       return false;
     }
-    std::sort(animations_.begin(), animations_.end());
+    ozz::sort(animations_.begin(), animations_.end());
 
     // Builds animation groups.
     // The animation groups are used to group animations that have the same

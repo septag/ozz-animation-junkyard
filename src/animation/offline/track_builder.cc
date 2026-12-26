@@ -27,10 +27,9 @@
 
 #include "ozz/animation/offline/track_builder.h"
 
-#include <cassert>
-#include <cmath>
-#include <cstring>
-#include <limits>
+#include "ozz/base/cmath.h"
+#include <string.h>
+#include "ozz/base/utility.h"
 
 #include "ozz/animation/offline/raw_track.h"
 #include "ozz/animation/runtime/track.h"
@@ -116,7 +115,7 @@ unique_ptr<_Track> TrackBuilder::Build(const _RawTrack& _input) const {
   track->Allocate(keyframes.size(), _input.name.size());
 
   // Copy all keys to output.
-  assert(keyframes.size() == track->ratios_.size() &&
+  OZZ_ASSERT(keyframes.size() == track->ratios_.size() &&
          keyframes.size() == track->values_.size() &&
          keyframes.size() <= track->steps_.size() * 8);
   memset(track->steps_.data(), 0, track->steps_.size_bytes());

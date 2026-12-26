@@ -60,8 +60,8 @@ OZZ_INLINE uint32_t load(const ozz::byte* _in) {
 
 ozz::span<ozz::byte> EncodeGV4(const ozz::span<const uint32_t>& _input,
                                const ozz::span<ozz::byte>& _buffer) {
-  assert(_input.size() == 4 && "Input size must be 4");
-  assert(_buffer.size_bytes() >= 4 * sizeof(uint32_t) + 1 &&
+  OZZ_ASSERT(_input.size() == 4 && "Input size must be 4");
+  OZZ_ASSERT(_buffer.size_bytes() >= 4 * sizeof(uint32_t) + 1 &&
          "Output buffer is too small.");
   const uint8_t a_tag = internal::tag(_input[0]);
   const uint8_t b_tag = internal::tag(_input[1]);
@@ -86,8 +86,8 @@ ozz::span<ozz::byte> EncodeGV4(const ozz::span<const uint32_t>& _input,
 
 ozz::span<const ozz::byte> DecodeGV4(const ozz::span<const ozz::byte>& _buffer,
                                      const ozz::span<uint32_t>& _output) {
-  assert(_buffer.size_bytes() >= 5 && "Input buffer is too small.");
-  assert(_output.size() == 4 && "Output size must be 4");
+  OZZ_ASSERT(_buffer.size_bytes() >= 5 && "Input buffer is too small.");
+  OZZ_ASSERT(_output.size() == 4 && "Output size must be 4");
 
   const ozz::byte* in = _buffer.data();
   const uint8_t prefix = *in++;
@@ -109,14 +109,14 @@ ozz::span<const ozz::byte> DecodeGV4(const ozz::span<const ozz::byte>& _buffer,
 }
 
 size_t ComputeGV4WorstBufferSize(const ozz::span<const uint32_t>& _stream) {
-  assert((_stream.size() % 4) == 0 && "Input stream must be multiple of 4");
+  OZZ_ASSERT((_stream.size() % 4) == 0 && "Input stream must be multiple of 4");
   return _stream.size() * 4 + _stream.size() / 4;
 }
 
 ozz::span<ozz::byte> EncodeGV4Stream(const ozz::span<const uint32_t>& _stream,
                                      const ozz::span<ozz::byte>& _buffer) {
-  assert((_stream.size() % 4) == 0 && "Input stream must be multiple of 4");
-  assert(_buffer.size_bytes() >= ComputeGV4WorstBufferSize(_stream) &&
+  OZZ_ASSERT((_stream.size() % 4) == 0 && "Input stream must be multiple of 4");
+  OZZ_ASSERT(_buffer.size_bytes() >= ComputeGV4WorstBufferSize(_stream) &&
          "Output buffer is too small");
 
   ozz::span<ozz::byte> out = _buffer;
@@ -131,9 +131,9 @@ ozz::span<ozz::byte> EncodeGV4Stream(const ozz::span<const uint32_t>& _stream,
 ozz::span<const ozz::byte> DecodeGV4Stream(
     const ozz::span<const ozz::byte>& _buffer,
     const ozz::span<uint32_t>& _stream) {
-  assert((_stream.size() % 4) == 0 && "Input stream must be multiple of 4");
+  OZZ_ASSERT((_stream.size() % 4) == 0 && "Input stream must be multiple of 4");
   // Check for minimum possible buffer size (5 bytes for 4 integers).
-  assert(_buffer.size_bytes() >= (_stream.size() + _stream.size() / 4) &&
+  OZZ_ASSERT(_buffer.size_bytes() >= (_stream.size() + _stream.size() / 4) &&
          "Output buffer is too small");
 
   ozz::span<const ozz::byte> in = _buffer;

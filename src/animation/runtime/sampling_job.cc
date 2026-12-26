@@ -27,9 +27,8 @@
 
 #include "ozz/animation/runtime/sampling_job.h"
 
-#include <algorithm>
-#include <cassert>
-#include <limits>
+#include "ozz/base/algorithm.h"
+#include "ozz/base/utility.h"
 
 #include "ozz/animation/runtime/animation.h"
 #include "ozz/base/encode/group_varint.h"
@@ -41,6 +40,7 @@
 // Internal include file
 #define OZZ_INCLUDE_PRIVATE_HEADER  // Allows to include private headers.
 #include "animation/runtime/animation_keyframe.h"
+#include "ozz/base/cmath.h"
 
 namespace ozz {
 namespace animation {
@@ -81,8 +81,8 @@ inline uint32_t TrackForward(const ozz::span<const uint32_t> _cache,
                              const ozz::span<const uint16_t>& _previouses,
                              uint32_t _key, uint32_t _last_track,
                              uint32_t _num_tracks) {
-  assert(_key < _previouses.size());
-  assert(_last_track >= 0 && _last_track < _num_tracks);
+  OZZ_ASSERT(_key < _previouses.size());
+  OZZ_ASSERT(_last_track >= 0 && _last_track < _num_tracks);
 
   const uint32_t target = _key - _previouses[_key];
   for (uint32_t entry = _last_track; entry < _num_tracks; ++entry) {
@@ -94,14 +94,14 @@ inline uint32_t TrackForward(const ozz::span<const uint32_t> _cache,
     if (_cache[entry] == target) {
       return entry;
     }
-    assert(entry < _last_track && "Previous track should be in cache");
+    OZZ_ASSERT(entry < _last_track && "Previous track should be in cache");
   }
 }
 
 inline uint32_t TrackBackward(const ozz::span<const uint32_t> _cache,
                               uint32_t _target, uint32_t _last_track,
                               uint32_t _num_tracks) {
-  assert(_last_track >= 0 && _last_track < _num_tracks);
+  OZZ_ASSERT(_last_track >= 0 && _last_track < _num_tracks);
 
   for (uint32_t entry = _last_track;; --entry) {
     if (_cache[entry] == _target) {
@@ -115,13 +115,13 @@ inline uint32_t TrackBackward(const ozz::span<const uint32_t> _cache,
     if (_cache[entry] == _target) {
       return entry;
     }
-    assert(entry > _last_track && "Previous track should be in cache");
+    OZZ_ASSERT(entry > _last_track && "Previous track should be in cache");
   }
 }
 
 inline float KeyRatio(const ozz::span<const float>& _timepoints,
                       const ozz::span<const byte>& _ratios, size_t _at) {
-  if (_timepoints.size() <= std::numeric_limits<uint8_t>::max()) {
+  if (_timepoints.size() <= ozz::numeric_limits<uint8_t>::max()) {
     return _timepoints[reinterpret_span<const uint8_t>(_ratios)[_at]];
   } else {
     return _timepoints[reinterpret_span<const uint16_t>(_ratios)[_at]];
@@ -132,7 +132,7 @@ inline ozz::math::SimdFloat4 KeysRatio(
     const ozz::span<const float>& _timepoints,
     const ozz::span<const byte>& _ratios,
     const ozz::span<const uint32_t>& _ats) {
-  if (_timepoints.size() <= std::numeric_limits<uint8_t>::max()) {
+  if (_timepoints.size() <= ozz::numeric_limits<uint8_t>::max()) {
     const auto& ratios = reinterpret_span<const uint8_t>(_ratios);
     return ozz::math::simd_float4::Load(
         _timepoints[ratios[_ats[0]]], _timepoints[ratios[_ats[1]]],
@@ -189,17 +189,17 @@ void UpdateCache(float _ratio, float _previous_ratio, size_t _num_soa_tracks,
                  const ozz::span<const float>& _timepoints,
                  const Animation::KeyframesCtrlConst& _ctrl,
                  SamplingJob::Context::Cache& _cache) {
-  assert(_num_soa_tracks > 0);
+  OZZ_ASSERT(_num_soa_tracks > 0);
   const uint32_t num_tracks = static_cast<uint32_t>(_num_soa_tracks * 4);
-  assert(_ctrl.previouses.begin() + num_tracks * 2 <= _ctrl.previouses.end());
+  OZZ_ASSERT(_ctrl.previouses.begin() + num_tracks * 2 <= _ctrl.previouses.end());
   const uint32_t num_keys = static_cast<uint32_t>(_ctrl.previouses.size());
 
   uint32_t next = _cache.next;
-  assert(next == 0 || (next >= num_tracks * 2 && next <= num_keys));
+  OZZ_ASSERT(next == 0 || (next >= num_tracks * 2 && next <= num_keys));
 
   // Initialize cache if needed.
   const float delta = _ratio - _previous_ratio;
-  if (next == 0 || std::abs(delta) > _ctrl.iframe_interval / 2.f) {
+  if (next == 0 || ozz::abs(delta) > _ctrl.iframe_interval / 2.f) {
     int iframe = -1;
     if (!_ctrl.iframe_desc.empty()) {
       // First time, or fast seeking into animation.
@@ -217,7 +217,7 @@ void UpdateCache(float _ratio, float _previous_ratio, size_t _num_soa_tracks,
     // Seek to defined keyframe
     if (iframe >= 0) {
       next = InitializeCache(_ctrl, iframe, _cache.entries.first(num_tracks));
-      assert(next >= num_tracks * 2 && next <= num_keys);
+      OZZ_ASSERT(next >= num_tracks * 2 && next <= num_keys);
 
       // Cache was overwritten, all entries must be flagged as outdated.
       OutdateCache(_cache.outdated, _num_soa_tracks);
@@ -237,7 +237,7 @@ void UpdateCache(float _ratio, float _previous_ratio, size_t _num_soa_tracks,
     // Finds track index.
     track =
         TrackForward(_cache.entries, _ctrl.previouses, next, track, num_tracks);
-    assert(_cache.entries[track] == next - _ctrl.previouses[next] &&
+    OZZ_ASSERT(_cache.entries[track] == next - _ctrl.previouses[next] &&
            "Wrong cache entry.");
 
     // Flag this soa entry as outdated.
@@ -253,7 +253,7 @@ void UpdateCache(float _ratio, float _previous_ratio, size_t _num_soa_tracks,
   for (; KeyRatio(_timepoints, _ctrl.ratios,
                   (next - 1) - _ctrl.previouses[next - 1]) > _ratio;
        --next) {
-    assert(next - 1 >= num_tracks * 2);
+    OZZ_ASSERT(next - 1 >= num_tracks * 2);
 
     // Finds track index.
     track = TrackBackward(_cache.entries, next - 1, track, num_tracks);
@@ -262,14 +262,14 @@ void UpdateCache(float _ratio, float _previous_ratio, size_t _num_soa_tracks,
     _cache.outdated[track / 32] |= 1 << ((track & 0x1f) / 4);
 
     // Updates cache.
-    assert(_cache.entries[track] == next - 1);
+    OZZ_ASSERT(_cache.entries[track] == next - 1);
     const uint32_t previous = _ctrl.previouses[_cache.entries[track]];
-    assert(_cache.entries[track] >= previous + num_tracks);
+    OZZ_ASSERT(_cache.entries[track] >= previous + num_tracks);
     _cache.entries[track] -= previous;
   }
 
   // Updates next output.
-  assert(next >= num_tracks * 2 && next <= num_keys);
+  OZZ_ASSERT(next >= num_tracks * 2 && next <= num_keys);
   _cache.next = next;
 }
 
@@ -459,7 +459,7 @@ bool SamplingJob::Run() const {
   }
 
   // Checked during validation
-  assert(context->max_soa_tracks() >= animation->num_soa_tracks());
+  OZZ_ASSERT(context->max_soa_tracks() >= animation->num_soa_tracks());
 
   // Early out if animation contains no joint.
   const size_t num_soa_tracks =
@@ -580,7 +580,7 @@ void SamplingJob::Context::Resize(int _max_tracks) {
   rotations_cache_.outdated = fill_span<byte>(buffer, num_outdated);
   scales_cache_.outdated = fill_span<byte>(buffer, num_outdated);
 
-  assert(buffer.empty());
+  OZZ_ASSERT(buffer.empty());
 }
 
 float SamplingJob::Context::Step(const Animation& _animation, float _ratio) {

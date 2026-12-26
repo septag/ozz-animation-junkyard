@@ -27,8 +27,8 @@
 
 #include "ozz/animation/offline/raw_track_utils.h"
 
-#include <algorithm>
-#include <limits>
+#include "ozz/base/algorithm.h"
+#include "ozz/base/utility.h"
 
 // Needs runtime track to access TrackPolicy.
 #include "ozz/animation/runtime/track.h"
@@ -91,14 +91,14 @@ typename _Keyframes::value_type::ValueType _SampleTrack(
     return _keyframes.back().value;
   } else {
     // Needs to interpolate the 2 keyframes before and after _time.
-    assert(_keyframes.size() >= 2);
+    OZZ_ASSERT(_keyframes.size() >= 2);
 
     // First find the 2 keys.
     typename _Keyframes::value_type cmp;
     cmp.ratio = _ratio;
-    auto it = std::lower_bound(array_begin(_keyframes), array_end(_keyframes),
+    auto it = ozz::lower_bound(array_begin(_keyframes), array_end(_keyframes),
                                cmp, TrackLess<Keyframe>);
-    assert(it > array_begin(_keyframes) && it < array_end(_keyframes));
+    OZZ_ASSERT(it > array_begin(_keyframes) && it < array_end(_keyframes));
 
     // Then interpolate them at t = _time.
     const auto& right = it[0];

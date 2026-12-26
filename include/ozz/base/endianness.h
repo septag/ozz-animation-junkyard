@@ -30,7 +30,7 @@
 
 // Declares endianness modes and functions to swap data from a mode to another.
 
-#include <cstddef>
+#include <stddef.h>
 
 #include "ozz/base/platform.h"
 

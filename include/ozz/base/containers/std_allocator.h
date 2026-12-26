@@ -28,9 +28,11 @@
 #ifndef OZZ_OZZ_BASE_CONTAINERS_STD_ALLOCATOR_H_
 #define OZZ_OZZ_BASE_CONTAINERS_STD_ALLOCATOR_H_
 
-#include <new>
-
+// [junkyard] Kept for API compatibility. ozz containers aren't std containers
+// anymore, so this allocator is only useful to plug ozz memory redirection into
+// third party std containers (ie: in tools).
 #include "ozz/base/memory/allocator.h"
+#include "ozz/base/utility.h"
 
 namespace ozz {
 // Define a STL allocator compliant allocator->
@@ -61,7 +63,7 @@ class StdAllocator {
 
   template <class _Other, class... _Args>
   void construct(_Other* _ptr, _Args&&... _args) {
-    ::new (static_cast<void*>(_ptr)) _Other(std::forward<_Args>(_args)...);
+    PLACEMENT_NEW(static_cast<void*>(_ptr), _Other)(ozz::forward<_Args>(_args)...);
   }
 
   template <class _Other>
